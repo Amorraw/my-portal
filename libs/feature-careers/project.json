@@ -1,0 +1,18 @@
+{
+  "name": "feature-careers",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "libs/feature-careers/src",
+  "tags": [
+    "type:feature"
+  ],
+  "targets": {
+    "typecheck": {
+      "executor": "nx:run-commands",
+      "options": {
+        "cwd": "libs/feature-careers",
+        "command": "tsc -p tsconfig.json"
+      }
+    }
+  }
+}

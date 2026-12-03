@@ -1,0 +1,333 @@
+/* TaxPlanning page — extends StandardLayout.css */
+@import './StandardLayout.css';
+
+.tax-planning {
+  padding: 0;
+  max-width: 1050px;
+  margin: 0 auto;
+}
+
+.tax-planning h1 {
+  font-size: 0.92rem;
+  margin-bottom: 6px;
+  color: var(--text);
+}
+
+.tax-container {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+@media (max-width: 900px) {
+  .tax-container { grid-template-columns: 1fr; }
+}
+
+.tax-section.card {
+  background: var(--bg-card);
+  border-radius: 8px;
+  padding: 10px;
+  box-shadow: var(--shadow);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--primary);
+}
+
+.tax-section h2 {
+  font-size: 0.82rem;
+  margin-bottom: 6px;
+  color: var(--text);
+}
+
+.tax-section h3 {
+  font-size: 0.75rem;
+  margin-bottom: 5px;
+  color: var(--text);
+}
+
+/* Forms */
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+}
+
+.form-group label {
+  font-weight: 600;
+  margin-bottom: 3px;
+  color: var(--text);
+  font-size: 0.72rem;
+}
+
+.form-group input,
+.form-group select {
+  padding: 5px 8px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  font-size: 0.8rem;
+  font-family: inherit;
+  background: var(--bg-card);
+  color: var(--text);
+}
+
+.form-group input:focus,
+.form-group select:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 2px rgba(var(--primary-rgb, 79,99,150), 0.1);
+}
+
+/* Account Cards */
+.accounts-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 8px;
+}
+
+.account-card {
+  background: var(--bg);
+  border: 2px solid var(--border);
+  border-radius: 8px;
+  padding: 10px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.account-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.account-card.selected {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: white;
+}
+
+.account-icon {
+  font-size: 1.5rem;
+  margin-bottom: 5px;
+}
+
+.account-card h3 {
+  margin: 5px 0;
+  font-size: 0.75rem;
+}
+
+.account-type {
+  font-size: 0.68rem;
+  opacity: 0.7;
+  margin: 3px 0;
+}
+
+.account-balance {
+  font-size: 0.82rem;
+  font-weight: bold;
+  margin-top: 5px;
+}
+
+/* Account Details */
+.account-details { grid-column: 1 / -1; }
+
+/* Contribution Room */
+.contribution-room {
+  background: var(--bg);
+  padding: 10px;
+  border-radius: 8px;
+  margin: 8px 0;
+}
+
+.contribution-room h3 { margin-bottom: 6px; }
+
+.room-info {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.room-stat {
+  background: var(--bg-card);
+  padding: 8px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+}
+
+.room-stat label {
+  display: block;
+  font-size: 0.7rem;
+  color: var(--text-light);
+  margin-bottom: 4px;
+}
+
+.room-stat .amount {
+  font-size: 0.92rem;
+  font-weight: bold;
+  color: var(--text);
+  margin: 0;
+}
+
+.room-stat.highlight {
+  border: 2px solid #28a745;
+  background: #d4edda;
+}
+
+[data-theme="dark"] .room-stat.highlight { background: rgba(40,167,69,0.15); }
+
+.room-stat.highlight .amount { color: #155724; }
+
+.recommendation {
+  background: var(--bg);
+  border-left: 4px solid var(--primary);
+  padding: 8px;
+  border-radius: 4px;
+  margin: 6px 0;
+}
+
+.recommendation p {
+  margin: 0;
+  color: var(--text);
+  font-size: 0.72rem;
+}
+
+/* Optimization Tips */
+.optimization-tips {
+  background: var(--bg);
+  padding: 10px;
+  border-radius: 8px;
+  margin: 8px 0;
+}
+
+.tips-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.tip {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+
+.tip span {
+  font-size: 0.9rem;
+  flex-shrink: 0;
+}
+
+.tip p {
+  margin: 0;
+  line-height: 1.4;
+  color: var(--text);
+  font-size: 0.72rem;
+}
+
+/* Optimization Tools */
+.optimization-tools {
+  background: var(--bg);
+  padding: 10px;
+  border-radius: 8px;
+  margin-top: 8px;
+}
+
+.optimization-tools h3 {
+  margin-top: 0;
+  margin-bottom: 8px;
+  color: var(--text);
+}
+
+.tool-section {
+  background: var(--bg-card);
+  padding: 8px;
+  border-radius: 6px;
+  margin-bottom: 8px;
+  border-left: 3px solid var(--primary);
+}
+
+.tool-section h4 {
+  margin-top: 0;
+  margin-bottom: 6px;
+  color: var(--text);
+  font-size: 0.7rem;
+}
+
+/* Calculator */
+.calculator {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.input-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.input-group label {
+  font-weight: 500;
+  color: var(--text);
+  font-size: 0.72rem;
+}
+
+.input-group input[type="range"],
+.input-group input[type="number"],
+.input-group select {
+  padding: 5px 8px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  font-size: 0.8rem;
+  font-family: inherit;
+  background: var(--bg-card);
+  color: var(--text);
+}
+
+.input-group input[type="range"] {
+  height: 6px;
+  cursor: pointer;
+}
+
+.calculation-result {
+  background: #e8f5e9;
+  border: 1px solid #4caf50;
+  border-radius: 6px;
+  padding: 8px;
+  margin-top: 6px;
+}
+
+[data-theme="dark"] .calculation-result {
+  background: rgba(76,175,80,0.12);
+  border-color: rgba(76,175,80,0.4);
+}
+
+.calculation-result p {
+  margin: 4px 0;
+  color: #1b5e20;
+  font-size: 0.72rem;
+}
+
+[data-theme="dark"] .calculation-result p { color: #81c784; }
+
+.calculation-result p strong { font-weight: 600; }
+
+.calculation-result em {
+  display: block;
+  margin-top: 6px;
+  font-style: italic;
+  color: #2e7d32;
+  font-size: 0.7rem;
+}
+
+[data-theme="dark"] .calculation-result em { color: #a5d6a7; }
+
+/* Responsive */
+@media (max-width: 600px) {
+  .accounts-grid { grid-template-columns: 1fr; }
+  .room-info { grid-template-columns: 1fr; }
+}

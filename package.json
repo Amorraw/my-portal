@@ -1,0 +1,26 @@
+{
+  "name": "my-portal",
+  "version": "0.1.0",
+  "private": true,
+  "description": "My Portal: one place for wellbeing, education, careers, projects, goals, lifestyle, and news & entertainment.",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "install:apps": "nx run-many -t install",
+    "dev": "nx run-many -t dev -p server web portal",
+    "dev:finance": "nx run-many -t dev -p server web",
+    "build": "nx run-many -t build",
+    "test": "nx run-many -t test",
+    "typecheck": "nx run-many -t typecheck",
+    "graph": "nx graph",
+    "check:neutral": "node tools/dev/check-neutral.mjs",
+    "check:neutral:history": "node tools/dev/check-neutral.mjs --history",
+    "desktop:dev": "nx run desktop:dev",
+    "desktop:dist": "nx run desktop:dist"
+  },
+  "devDependencies": {
+    "nx": "^24.1.0",
+    "typescript": "~5.9.3"
+  }
+}

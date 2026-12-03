@@ -1,0 +1,221 @@
+/* Login page — extends StandardLayout.css */
+@import './StandardLayout.css';
+
+/* Colours reversed from the original white-card-on-blue: the body is now the
+   light surface and the card carries the brand blue, so everything inside the
+   card — text, links, fields, the submit button — gets an explicit
+   light-on-blue treatment instead of the plain-white-card defaults below. */
+.login-container {
+  width: 100%;
+  height: 100%;
+  min-height: 100vh;
+  background: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+}
+
+.login-box {
+  background: var(--primary);
+  border-radius: 8px;
+  padding: 2rem;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+  width: 100%;
+  /* Matches the landing page's carousel/intro-paragraph width
+     (--landing-content-width in PublicPages.css), so the login/register
+     cards read as the same size of "content unit" as the landing page. */
+  max-width: 640px;
+}
+
+.login-box h1 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  /* White reads well here in both themes: light mode's card is now the brand
+     blue, dark mode's is its usual dark-grey card (see the App.css
+     [data-theme="dark"] .login-box override), and white has good contrast on
+     either — no need for this to vary by theme any more. */
+  color: #fff;
+  margin-bottom: 0.5rem;
+  text-align: center;
+  /* The whole title on one line, centred; the font shrinks on narrow screens instead of wrapping */
+  white-space: nowrap;
+}
+
+.login-box h2 {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: #fff;
+  margin-bottom: 1.5rem;
+  text-align: center;
+}
+
+.login-box form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+/* First/Last Name on one line, two equal columns, rather than stacked.
+   The row itself (not each input independently) is inset 80% and centred —
+   the same effective width and position as the Email/Password fields below,
+   so the row's combined left/right edges line up with theirs exactly. Its
+   two inputs are overridden further down to fill their grid cell at 100%,
+   since the 80%-inset treatment is now applied once, at the row level. */
+.login-name-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  /* Narrower than the field's own inset gap so the two name inputs read as
+     one connected line rather than two separate fields with room between. */
+  gap: 0.5rem;
+  width: 80%;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* Reserves an element's layout space without showing or exposing it to focus/
+   click — used on .login-name-row (register-only) and the "Forgot Password?"
+   line (login-only) so the login and register cards are the exact same
+   height by construction, not just approximately: the DOM is identical in
+   both modes, only what's visible differs. This is what keeps the card from
+   resizing or shifting position when toggling between the two. Named
+   specifically (not a generic ".hidden") so it can't collide with an
+   unrelated utility class of the same name elsewhere in the app. */
+.login-box .login-reserved-space {
+  visibility: hidden;
+}
+
+/* Fields: a light surface distinct from (and lighter than) the card's blue,
+   with dark text — kept constant across themes since the card is a colored or
+   dark surface in both, and a light field with dark text reads clearly on it
+   either way. Selector is ".login-container .login-box input", not just
+   ".login-box input": both have equal specificity to App.css's
+   [data-theme="dark"] input rule, and the extra ancestor here guarantees this
+   one wins regardless of which file the bundler happens to place later. */
+.login-container .login-box input {
+  /* Inset a tenth on each side (80% of the row's width), centred — narrower
+     than the full-width fields that used to fill the card edge to edge. */
+  width: 80%;
+  margin-left: auto;
+  margin-right: auto;
+  padding: 0.75rem;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  border-radius: 4px;
+  font-size: 0.875rem;
+  font-family: inherit;
+  background: #eef2f8;
+  color: #1f2937;
+}
+
+/* Overrides the 80%-inset/centred treatment above for the First/Last Name
+   inputs specifically: .login-name-row is already inset 80% and centred as
+   a whole (so its edges match Email/Password's), so its two inputs should
+   each fill their own grid cell edge to edge rather than being independently
+   inset again within it — that would leave them narrower than, and no
+   longer aligned with, Email/Password. Extra ancestor over the general
+   input rule above (three levels vs. two) guarantees this wins regardless
+   of source order. */
+.login-container .login-box .login-name-row input {
+  width: 100%;
+  margin-left: 0;
+  margin-right: 0;
+}
+
+.login-container .login-box input::placeholder {
+  color: #6b7280;
+}
+
+.login-box input:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(79, 99, 150, 0.25);
+}
+
+/* The submit button: 2/5 of the field width (was full-width), centred, and a
+   plain grey rather than white/blue — a visibly different colour family from
+   both the light-blue-grey fields and the blue card, so it doesn't read as
+   "just another field" or blend into the card behind it. */
+.login-box button[type="submit"] {
+  width: 40%;
+  margin: 0 auto;
+  padding: 0.75rem;
+  background: #d1d5db;
+  color: #1f2937;
+  border: none;
+  border-radius: 4px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.login-box button[type="submit"]:hover:not(:disabled) {
+  background: #b9c0c9;
+}
+
+.login-box button[type="submit"]:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.login-box p {
+  text-align: center;
+  font-size: 0.875rem;
+  color: #fff;
+  margin-bottom: 0.5rem;
+}
+
+.link-button {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-weight: 600;
+  text-decoration: underline;
+  font-size: inherit;
+  padding: 0;
+  font: inherit;
+}
+
+/* Scoped to the card (unlike the App.css .link-button, this class is only
+   ever used on these three auth pages, but scoping it keeps that assumption
+   from becoming a trap for a future page that reuses .link-button elsewhere). */
+.login-box .link-button {
+  color: #fff;
+}
+
+.login-box .link-button:hover {
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.error {
+  background: #FEE2E2;
+  color: #991B1B;
+  padding: 0.75rem;
+  border-radius: 4px;
+  border: 1px solid #FECACA;
+  margin-bottom: 1rem;
+  font-size: 0.875rem;
+}
+
+@media (max-width: 480px) {
+  .login-container {
+    padding: 1rem;
+  }
+
+  .login-box {
+    padding: 1.5rem;
+  }
+
+  .login-box h1 {
+    font-size: clamp(0.9rem, 5.2vw, 1.25rem);
+  }
+
+  .login-box h2 {
+    font-size: 1.1rem;
+  }
+
+  .login-name-row {
+    grid-template-columns: 1fr;
+  }
+}

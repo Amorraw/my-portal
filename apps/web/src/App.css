@@ -1,0 +1,1388 @@
+:root {
+  --primary: #4f6396;
+  --primary-dark: #3e4f79;
+  /* Text and thin accents in the brand blue: the same on light surfaces, a lighter tint on dark ones */
+  --primary-text: #4f6396;
+  --success: #10B981;
+  --danger: #EF4444;
+  --warning: #F59E0B;
+  --bg: #F9FAFB;
+  --bg-card: #FFFFFF;
+  --text: #111827;
+  --text-light: #6B7280;
+  --border: #ddd;
+  --sidebar-bg: #2a344b;
+  /* Night mode's page body / open sidebar section / demo banner colour. Day
+     mode's equivalents now use the brand blue (var(--primary)) directly, to
+     match the landing and login/register pages, so this is night-only. */
+  --body-surface-night: #162237;
+  --demo-banner-bg: var(--primary);
+  --sidebar-text: #ffffff;
+  /* Capital-letter sidebar titles: white on the dark section menus in both modes */
+  --sidebar-title: #ffffff;
+  /* Day mode: the sidebar column stays its own dark colour; the collapsible
+     section menus (and the footer/PageNav bar) use the brand blue, matching
+     the landing and login/register pages. */
+  --section-menu-bg-day: var(--primary);
+  --sidebar-hover: #3a4a68;
+  --sidebar-active: rgba(255,255,255,0.22);
+  --skeleton-bg: #E5E7EB;
+  --shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+[data-theme="dark"] {
+  --primary: #4f6396;
+  --primary-dark: #3e4f79;
+  --primary-text: #a9bce8;
+  --success: #34D399;
+  --danger: #F87171;
+  --warning: #FCD34D;
+  --bg: #111827;
+  --bg-card: #1F2937;
+  --text: #F9FAFB;
+  --text-light: #9CA3AF;
+  --border: #374151;
+  --sidebar-bg: #1E2433;
+  --demo-banner-bg: var(--body-surface-night);
+  --sidebar-text: #E5E7EB;
+  --sidebar-title: #ffffff;
+  --sidebar-hover: #2D3748;
+  --sidebar-active: rgba(79,99,150,0.55);
+  --skeleton-bg: #374151;
+  --shadow: 0 1px 3px rgba(0,0,0,0.40);
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body {
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+}
+
+#root {
+  height: 100%;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-width: 320px;
+}
+
+a {
+  color: var(--primary-text);
+  text-decoration: inherit;
+}
+a:hover { color: var(--primary-dark); }
+
+.app-container {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* Right-side column: header bar + scrollable page content */
+.content-panel {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.sidebar {
+  width: 230px;
+  min-width: 230px;
+  background: var(--sidebar-bg);
+  color: var(--sidebar-text);
+  padding: 0.6rem 0.75rem;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  transition: transform 0.3s ease, background 0.3s;
+  z-index: 200;
+}
+
+.sidebar ul {
+  list-style: none;
+  flex: 1;
+}
+
+.sidebar li {
+  margin-bottom: 0.05rem;
+}
+
+.sidebar a {
+  color: var(--sidebar-text);
+  text-decoration: none;
+  display: block;
+  padding: 0.22rem 0.75rem;
+  border-radius: 4px;
+  transition: background 0.15s;
+  font-size: 0.72rem;
+  opacity: 0.85;
+}
+
+.sidebar a:hover {
+  background: var(--sidebar-hover);
+  opacity: 1;
+}
+
+.sidebar a.active {
+  background: var(--sidebar-active);
+  font-weight: 600;
+  opacity: 1;
+}
+
+/* ── Sidebar groups ──────────────────────────────── */
+.sidebar-group {
+  margin-bottom: 0.15rem;
+}
+
+.sidebar-group-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  background: none;
+  border: none;
+  color: var(--sidebar-title);
+  padding: 0.3rem 0.75rem;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 0.64rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  transition: opacity 0.15s, background 0.15s;
+  margin-top: 0.45rem;
+  text-align: left;
+}
+
+.sidebar-group-header:hover {
+  opacity: 1;
+  background: var(--sidebar-hover);
+}
+
+.sidebar-chevron {
+  display: inline-block;
+  font-size: 0.75rem;
+  transition: transform 0.2s ease;
+  transform: rotate(0deg);
+  line-height: 1;
+  opacity: 0.8;
+}
+
+.sidebar-chevron.open {
+  transform: rotate(90deg);
+}
+
+.sidebar-group ul {
+  margin-bottom: 0.1rem;
+}
+
+/* Hamburger button — hidden on desktop */
+.hamburger-btn {
+  display: none;
+  background: none;
+  border: none;
+  color: var(--text);
+  cursor: pointer;
+  padding: 4px 8px;
+  font-size: 22px;
+  line-height: 1;
+}
+
+/* Mobile sidebar overlay */
+.sidebar-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.45);
+  z-index: 199;
+}
+
+.user-info {
+  padding-top: 1rem;
+  border-top: 1px solid rgba(255,255,255,0.2);
+}
+
+.user-info p {
+  margin-bottom: 0.5rem;
+  font-size: 0.875rem;
+}
+
+.user-info button {
+  width: 100%;
+}
+
+/* Day mode: a genuinely light page body — white/off-white, normal light-theme
+   cards — matching the landing and login/register pages. (App.tsx used to put
+   a spoofed data-theme="dark" attribute on this element specifically to force
+   the dark theme's variables here even in day mode; that trick, and this
+   explicit background, are no longer needed for day mode — --bg already
+   resolves correctly per theme.) */
+.main-content {
+  flex: 1;
+  padding: 1.1rem 1.4rem;
+  overflow-y: auto;
+  min-height: 0;
+  background: var(--bg);
+  color: var(--text);
+  /* Sticky-footer layout: .page-content grows to fill any leftover height
+     below short pages, so PageNav (.stage-footer) always sits at the true
+     bottom of the viewport instead of trailing right after short content
+     with a gap beneath it. Long pages behave exactly as before — .page-content
+     simply grows past .main-content's own height, which still scrolls via
+     overflow-y: auto above. */
+  display: flex;
+  flex-direction: column;
+}
+
+.page-content {
+  flex: 1 0 auto;
+}
+
+/* Night mode: same surface idea, on the deeper navy */
+html[data-theme="dark"] .main-content {
+  background: var(--body-surface-night);
+  --bg-card: #0f1729;
+  --bg: #0a1120;
+}
+
+.page,
+.page-container {
+  max-width: 1050px;
+  margin: 0 auto;
+}
+
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.page h1,
+.page-container h1 {
+  font-size: 0.92rem;
+  margin-bottom: 0.4rem;
+}
+
+.card {
+  background: var(--bg-card);
+  border-radius: 8px;
+  padding: 10px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  margin-bottom: 10px;
+}
+
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.card h3 {
+  font-size: 0.75rem;
+  color: var(--text-light);
+  font-weight: 600;
+  margin-bottom: 0.35rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.card .amount {
+  font-size: 0.92rem;
+  font-weight: 700;
+  margin: 0.15rem 0;
+}
+
+.card .period {
+  color: var(--text-light);
+  text-transform: capitalize;
+}
+
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.positive {
+  color: var(--success);
+}
+
+.negative {
+  color: var(--danger);
+}
+
+button {
+  background: var(--primary);
+  color: white;
+  border: none;
+  padding: 0.32rem 0.72rem;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 0.78rem;
+  font-weight: 600;
+  transition: background 0.2s;
+}
+
+button:hover:not(:disabled) {
+  background: var(--primary-dark);
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-secondary {
+  background: var(--text-light);
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background: #4B5563;
+}
+
+.btn-primary {
+  background: var(--primary);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--primary-dark);
+}
+
+.btn-sm {
+  padding: 0.22rem 0.5rem;
+  font-size: 0.72rem;
+}
+
+.btn-danger {
+  background: var(--danger);
+  padding: 0.32rem 0.72rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  border-radius: 4px;
+}
+
+.btn-danger:hover {
+  background: #DC2626;
+}
+
+.link-button {
+  background: none;
+  color: var(--primary-text);
+  padding: 0;
+  text-decoration: underline;
+}
+
+input, select, textarea {
+  width: 100%;
+  padding: 5px 8px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  font-size: 0.8rem;
+  margin-bottom: 8px;
+}
+
+input:focus, select:focus, textarea:focus {
+  outline: none;
+  border-color: var(--primary);
+}
+
+form button {
+  width: 100%;
+  margin-top: 0.5rem;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+table th {
+  text-align: left;
+  padding: 0.45rem 0.6rem;
+  border-bottom: 2px solid var(--border);
+  font-weight: 600;
+  color: var(--text-light);
+  font-size: 0.78rem;
+}
+
+table td {
+  padding: 0.45rem 0.6rem;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.85rem;
+}
+
+table tr:hover {
+  background: var(--bg);
+}
+
+.badge {
+  display: inline-block;
+  padding: 0.25rem 0.5rem;
+  border-radius: 0.25rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.badge.income {
+  background: #D1FAE5;
+  color: #065F46;
+}
+
+.badge.expense {
+  background: #FEE2E2;
+  color: #991B1B;
+}
+
+.badge.transfer {
+  background: #DBEAFE;
+  color: #1E40AF;
+}
+
+.loading {
+  text-align: center;
+  padding: 1.5rem;
+  color: var(--text-light);
+}
+
+.empty-state {
+  text-align: center;
+  padding: 1.5rem;
+  color: var(--text-light);
+}
+
+.empty-state p {
+  margin-bottom: 0.5rem;
+}
+
+.error {
+  background: #FEE2E2;
+  color: #991B1B;
+  padding: 0.75rem;
+  border-radius: 0.375rem;
+  margin-bottom: 1rem;
+}
+
+/* .login-container / .login-box themselves live in Login.css (always bundled,
+   since Login.tsx is always imported by App.tsx) — a second, sparser copy of
+   these selectors used to live here too and, on equal specificity, silently
+   won the cascade tie over Login.css's more complete version because this
+   file loads later. Removed rather than re-duplicated, so there is exactly
+   one place that styles these three shared auth pages. */
+
+.dashboard-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.chart-card {
+  min-height: 260px;
+}
+
+.alert-card {
+  background: #FEF3C7;
+  border-left: 4px solid var(--warning);
+  padding: 0.9rem 1.2rem;
+  border-radius: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.alert-item {
+  padding: 0.5rem 0;
+}
+
+.strategies {
+  margin-top: 1.5rem;
+  display: grid;
+  gap: 1rem;
+}
+
+.strategy {
+  background: var(--bg);
+  padding: 1rem;
+  border-radius: 0.375rem;
+  border-left: 4px solid var(--primary);
+}
+
+.strategy h4 {
+  margin-bottom: 0.5rem;
+}
+
+.strategy p {
+  margin: 0.25rem 0;
+}
+
+.comparison {
+  background: var(--success);
+  color: white;
+  padding: 1rem;
+  border-radius: 0.375rem;
+  text-align: center;
+}
+
+.payoff-calculator {
+  display: flex;
+  gap: 1rem;
+  align-items: end;
+  margin-top: 1rem;
+  margin-bottom: 1rem;
+}
+
+.payoff-calculator label {
+  flex: 1;
+}
+
+.import-form {
+  margin-top: 1.5rem;
+}
+
+.file-info {
+  background: var(--bg);
+  padding: 0.75rem;
+  border-radius: 0.375rem;
+  margin-bottom: 1rem;
+}
+
+.result {
+  margin-top: 1.5rem;
+  padding: 1rem;
+  border-radius: 0.375rem;
+}
+
+.result.success {
+  background: #D1FAE5;
+  color: #065F46;
+}
+
+.result.warning {
+  background: #FEF3C7;
+  color: #92400E;
+}
+
+.result details {
+  margin-top: 0.5rem;
+}
+
+.result ul {
+  margin-top: 0.5rem;
+  margin-left: 1.5rem;
+}
+
+.note {
+  background: #DBEAFE;
+  padding: 0.75rem;
+  border-radius: 0.375rem;
+  margin-top: 1rem;
+}
+
+/* ── Form utilities ──────────────────────────────── */
+.form-group {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 0.6rem;
+}
+
+.form-group label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text-light);
+  margin-bottom: 0.25rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+
+.form-section {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+/* ── Info / alert boxes ──────────────────────────── */
+.info-box {
+  background: #EFF6FF;
+  border: 1px solid #BFDBFE;
+  border-radius: 6px;
+  padding: 0.55rem 0.85rem;
+  font-size: 0.78rem;
+  color: #1E40AF;
+  margin-bottom: 0.75rem;
+}
+
+.info-box.warning {
+  background: #FFFBEB;
+  border-color: #FCD34D;
+  color: #92400E;
+}
+
+.info-box.success {
+  background: #ECFDF5;
+  border-color: #A7F3D0;
+  color: #065F46;
+}
+
+.info-box.danger {
+  background: #FEF2F2;
+  border-color: #FECACA;
+  color: #991B1B;
+}
+
+[data-theme="dark"] .info-box         { background: rgba(79,99,150,0.18); border-color: rgba(79,99,150,0.45); color: #a9bce8; }
+[data-theme="dark"] .info-box.warning { background: rgba(245,158,11,0.1); border-color: rgba(245,158,11,0.3); color: #fcd34d; }
+[data-theme="dark"] .info-box.success { background: rgba(16,185,129,0.1); border-color: rgba(16,185,129,0.3); color: #6ee7b7; }
+[data-theme="dark"] .info-box.danger  { background: rgba(239,68,68,0.1);  border-color: rgba(239,68,68,0.3);  color: #fca5a5; }
+
+/* ── Section title within a card ────────────────── */
+.section-title {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--text-light);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin: 0 0 0.6rem 0;
+  padding-bottom: 0.4rem;
+  border-bottom: 1px solid var(--border);
+}
+
+/* ── Stat / KPI boxes ────────────────────────────── */
+.stat-box {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.6rem 0.85rem;
+  text-align: center;
+}
+
+.stat-box h4,
+.stat-label {
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: var(--text-light);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin: 0 0 0.2rem 0;
+}
+
+.stat-value {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--primary-text);
+  margin: 0;
+}
+
+/* ── Progress bars ───────────────────────────────── */
+.progress-bar {
+  height: 7px;
+  background: var(--border);
+  border-radius: 999px;
+  overflow: hidden;
+  margin: 0.3rem 0;
+}
+
+.progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--primary);
+  transition: width 0.35s ease;
+}
+
+/* ── Filter / tab buttons ────────────────────────── */
+.filter-btn {
+  padding: 0.28rem 0.65rem;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.74rem;
+  color: var(--text-light);
+  transition: all 0.15s;
+}
+
+.filter-btn:hover:not(:disabled) {
+  background: var(--primary);
+  color: white;
+  border-color: var(--primary);
+}
+
+.filter-btn.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: white;
+}
+
+/* ── Icon-only button ────────────────────────────── */
+.btn-icon {
+  background: none;
+  color: var(--text-light);
+  padding: 0.25rem 0.3rem;
+  border-radius: 4px;
+  font-size: 0.9rem;
+  line-height: 1;
+  border: none;
+}
+
+.btn-icon:hover:not(:disabled) {
+  background: var(--bg);
+  color: var(--text);
+}
+
+/* ── Extra button variants ───────────────────────── */
+.btn-success {
+  background: var(--success);
+  color: white;
+}
+
+.btn-success:hover:not(:disabled) {
+  background: #059669;
+}
+
+.btn-warning {
+  background: var(--warning);
+  color: #111;
+}
+
+.btn-warning:hover:not(:disabled) {
+  background: #D97706;
+}
+
+/* ── Pill / tag badges ───────────────────────────── */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.12rem 0.45rem;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+
+.tag-blue   { background: #DBEAFE; color: #1E40AF; }
+.tag-green  { background: #D1FAE5; color: #065F46; }
+.tag-red    { background: #FEE2E2; color: #991B1B; }
+.tag-yellow { background: #FEF3C7; color: #92400E; }
+.tag-gray   { background: #F3F4F6; color: #4B5563; }
+.tag-purple { background: #EDE9FE; color: #5B21B6; }
+.tag-orange { background: #FFEDD5; color: #9A3412; }
+
+/* ── Horizontal divider ──────────────────────────── */
+.divider {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 0.75rem 0;
+}
+
+/* ── Two-column layout helper ────────────────────── */
+.two-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+
+.three-col {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.75rem;
+}
+
+@media (max-width: 768px) {
+  .two-col, .three-col, .form-row { grid-template-columns: 1fr; }
+}
+
+/* ── Animations ────────────────────────────────── */
+@keyframes skeleton-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+
+@keyframes toast-in {
+  from { transform: translateX(110%); opacity: 0; }
+  to   { transform: translateX(0);    opacity: 1; }
+}
+
+/* ── Dark-mode card/table overrides ─────────────── */
+[data-theme="dark"] .card,
+[data-theme="dark"] .login-box {
+  background: var(--bg-card);
+  box-shadow: var(--shadow);
+}
+
+/* Login.css's .login-container is white for the light-mode reversal (the body
+   is now the light surface, the card carries the brand blue) — without this,
+   dark mode would inherit that literal white instead of its usual dark page. */
+[data-theme="dark"] .login-container {
+  background: var(--bg);
+}
+
+[data-theme="dark"] input,
+[data-theme="dark"] select,
+[data-theme="dark"] textarea {
+  background: var(--bg);
+  color: var(--text);
+  border-color: var(--border);
+}
+
+[data-theme="dark"] table tr:hover {
+  background: rgba(255,255,255,0.04);
+}
+
+[data-theme="dark"] .note {
+  background: rgba(79,99,150,0.2);
+  color: #a9bce8;
+}
+
+[data-theme="dark"] .alert-card {
+  background: rgba(245,158,11,0.12);
+}
+
+/* ── Responsive ─────────────────────────────────── */
+@media (max-width: 768px) {
+  .hamburger-btn {
+    display: flex;
+    align-items: center;
+  }
+
+  .sidebar-overlay {
+    display: block;
+  }
+
+  .sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 100%;
+    transform: translateX(-100%);
+    width: 220px;
+    padding-top: 3.5rem;
+  }
+
+  .sidebar.mobile-open {
+    transform: translateX(0);
+  }
+
+  .app-container {
+    flex-direction: column;
+  }
+
+  .main-content {
+    padding: 0.75rem;
+    overflow-x: hidden;
+  }
+
+  .dashboard-row {
+    grid-template-columns: 1fr;
+  }
+
+  .payoff-calculator {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .card-grid {
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  }
+
+  /* Make every plain <table> horizontally scrollable instead of overflowing
+     the viewport or squashing columns — preserves column alignment because
+     thead/tbody/tr/td keep their table-* display values internally. */
+  table {
+    display: block;
+    overflow-x: auto;
+    white-space: nowrap;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .login-box {
+    padding: 1.25rem;
+    width: calc(100% - 1.5rem);
+  }
+
+  .form-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ── Extra-small phones ───────────────────────────── */
+@media (max-width: 480px) {
+  html {
+    font-size: 15px;
+  }
+
+  .main-content {
+    padding: 0.5rem;
+  }
+
+  .card-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .page-header-actions {
+    width: 100%;
+  }
+
+  .page-header-actions button,
+  .page-header-actions .btn {
+    flex: 1 1 auto;
+  }
+
+  .login-box {
+    padding: 1rem;
+  }
+}
+
+/* ── Auth session check ─────────────────────────────────
+   Shown while GET /auth/me is in flight, so the router never
+   guesses at auth state and never discards a deep link. */
+.auth-loading {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  color: #6b7280;
+  font-size: 0.9rem;
+}
+
+.auth-loading-spinner {
+  width: 28px;
+  height: 28px;
+  border: 3px solid #e5e7eb;
+  border-top-color: var(--primary);
+  border-radius: 50%;
+  animation: auth-loading-spin 0.8s linear infinite;
+}
+
+@keyframes auth-loading-spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-loading-spinner { animation-duration: 2s; }
+}
+
+/* ── Ordered stages (financial order of operations) ─────────────────────────── */
+/* The sidebar reads as a numbered sequence, so the numbers have to carry visual
+   weight while staying quieter than the stage name itself. */
+
+.sidebar-step {
+  /* A pill, not a circle: it now holds a range like "1-2" as well as a single
+     digit, and a fixed-width circle clipped the second number. */
+  flex: 0 0 auto;
+  min-width: 1.25rem;
+  padding: 0 0.28rem;
+  height: 1.25rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.625rem;
+  background: rgba(255, 255, 255, 0.16);
+  color: var(--sidebar-text);
+  font-size: 0.66rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.sidebar-stage-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  flex: 1 1 auto;
+  min-width: 0;
+  text-align: left;
+}
+
+.sidebar-stage-label {
+  /* Inherits the uppercase treatment from .sidebar-group-header.
+     Section names are compound now ("Project & automate") and wider than the
+     old single verbs, so they wrap instead of truncating — an ellipsis on
+     "PROJECT & AUTOM…" hides the half of the name that distinguishes it. */
+  white-space: normal;
+  overflow-wrap: break-word;
+  line-height: 1.25;
+}
+
+.sidebar-stage-caption {
+  /* Sentence case and unspaced: this is a sentence, not a label, and the
+     group header's uppercase/letter-spacing would make it unreadable. */
+  text-transform: none;
+  letter-spacing: normal;
+  font-size: 0.66rem;
+  font-weight: 400;
+  line-height: 1.3;
+  white-space: normal;
+}
+
+/* The header is a grid so the number and the title always share the first row,
+   whether or not the section is open. When it opens, the description wraps onto
+   its own row underneath, starting at the number's left edge. */
+.sidebar-group-header {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  column-gap: 0.45rem;
+  row-gap: 2px;
+  align-items: center;
+  justify-content: stretch;
+}
+
+/* Let the label and caption take part in the header's grid directly */
+.sidebar-stage-text { display: contents; }
+
+.sidebar-group-header .sidebar-step { grid-column: 1; grid-row: 1; }
+.sidebar-group-header .sidebar-stage-label { grid-column: 2; grid-row: 1; text-align: left; }
+.sidebar-group-header .sidebar-chevron { grid-column: 3; grid-row: 1; margin-left: 0; }
+.sidebar-group-header .sidebar-stage-caption { grid-column: 1 / -1; grid-row: 2; text-align: left; }
+
+/* The stage you are currently in, marked on the rail rather than by colouring
+   text — the active PAGE already owns the highlight, and two competing
+   highlights would compete for the same meaning. */
+.sidebar-group.current-stage {
+  border-left: 2px solid rgba(255, 255, 255, 0.55);
+  margin-left: -2px;
+}
+
+.sidebar-group.current-stage .sidebar-step {
+  background: #fff;
+  color: var(--sidebar-bg, #4f6396);
+}
+
+.sidebar-icon {
+  display: inline-block;
+  width: 1.15rem;
+  font-size: 0.72rem;
+  text-align: center;
+  margin-right: 0.15rem;
+}
+
+/* .sidebar a is display:block; the icon needs it to be a flex row. */
+.sidebar ul a {
+  display: flex;
+  align-items: center;
+}
+
+/* "Section overview" reads as a heading, in the same caps and colour as the
+   section titles and stage headings around it. */
+.sidebar li.sidebar-overview a {
+  color: var(--sidebar-title);
+  font-size: 0.64rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  opacity: 1;
+  /* Same indent as the numbered stage headings, one step short of the pages */
+  padding-left: 1.5rem;
+}
+
+/* Three levels inside a section: the "Section overview" link, then the numbered
+   stage headings (indented a step), then each stage's pages (a further step). */
+.sidebar li.sidebar-subitem a {
+  padding-left: 1.85rem;
+}
+
+/* ── Stage footer ───────────────────────────────────────────────────────────── */
+/* Closes the loop under the page content: where you are, and the single next
+   step. Deliberately low-contrast — it is a signpost, not a call to action
+   competing with the page's own buttons. */
+
+.stage-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+  margin-top: 2rem;
+  padding: 0.7rem 0.9rem;
+  border-top: 1px solid var(--border);
+  font-size: 0.75rem;
+  color: var(--text-light);
+}
+
+.stage-footer-now {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.stage-footer-now > span:last-child {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.3;
+}
+
+.stage-footer-now strong {
+  color: var(--text);
+  font-size: 0.78rem;
+}
+
+.stage-footer-step {
+  width: 1.3rem;
+  height: 1.3rem;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--primary);
+  color: #fff;
+  font-size: 0.66rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.stage-footer-caption {
+  font-size: 0.7rem;
+  opacity: 0.85;
+}
+
+.stage-footer-next {
+  color: var(--primary-text);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  padding: 0.3rem 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+.stage-footer-next:hover {
+  background: var(--bg);
+}
+
+.stage-footer-done {
+  font-style: italic;
+  opacity: 0.8;
+}
+
+/* Day mode: the bottom Previous/Next bar becomes the same brand-blue band as
+   the header and the sidebar's collapsible sections, matching the landing and
+   login/register pages. Night mode keeps its existing quiet border-top look. */
+html:not([data-theme="dark"]) .stage-footer {
+  background: var(--primary);
+  color: #fff;
+  border-top: none;
+  border-radius: 8px;
+}
+
+html:not([data-theme="dark"]) .stage-footer-now strong {
+  color: #fff;
+}
+
+html:not([data-theme="dark"]) .stage-footer-step {
+  background: rgba(255, 255, 255, 0.9);
+  color: var(--primary);
+}
+
+html:not([data-theme="dark"]) .stage-footer-next {
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.4);
+}
+
+html:not([data-theme="dark"]) .stage-footer-next:hover {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+@media (max-width: 600px) {
+  .stage-footer {
+    align-items: flex-start;
+  }
+}
+
+/* Stage divider inside a section — the sequence, kept visible after the merge
+   from eleven headers to six. Not a link and not focusable: it is a label. */
+.sidebar-stage-divider {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.5rem 0.75rem 0.25rem 1.5rem;
+  cursor: default;
+}
+
+.sidebar-stage-divider:first-child {
+  padding-top: 0.2rem;
+}
+
+.sidebar-divider-step {
+  flex: 0 0 auto;
+  font-size: 0.6rem;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--sidebar-text);
+  opacity: 0.75;
+  font-variant-numeric: tabular-nums;
+}
+
+.sidebar-divider-label {
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--sidebar-title);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Chevron icons inside the Previous / Next links sit on the text's midline */
+.stage-footer-next {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.sidebar-chevron svg { display: block; }
+
+/* Icons used inside a sentence, label or button: on the text line, small gap after */
+.icon-inline {
+  display: inline-block;
+  vertical-align: -0.16em;
+  margin-right: 0.3em;
+  flex-shrink: 0;
+}
+
+/* Icon beside a page title */
+.icon-title {
+  display: inline-block;
+  vertical-align: -0.12em;
+  margin-right: 0.35rem;
+}
+
+/* Icon after a label (e.g. an arrow on a link) */
+.icon-after {
+  display: inline-block;
+  vertical-align: -0.16em;
+  margin-left: 0.3em;
+}
+
+/* "Section Overview": its icon starts at the same left edge as the numbered
+   stage headings below it, so the two line up as one column. */
+.sidebar li.sidebar-overview .sidebar-icon {
+  width: auto;
+  text-align: left;
+  margin-right: 0.4rem;
+  display: inline-flex;
+  align-items: center;
+}
+
+/* The open sidebar section's own background — in day mode this is always
+   shadowed by the more specific html:not([data-theme="dark"]) .sidebar-group
+   rule below (same var(--section-menu-bg-day) value), so this only actually
+   renders in night mode before the override two lines down applies. */
+.sidebar-group.open {
+  background: var(--primary);
+  border-radius: 6px;
+  padding-bottom: 0.2rem;
+}
+
+html[data-theme="dark"] .sidebar-group.open {
+  background: var(--body-surface-night);
+}
+
+.sidebar-group.open .sidebar-group-header:hover {
+  background: rgba(255, 255, 255, 0.07);
+}
+
+/* ── Secondary text inside the body's darker panels ───────────────────────────
+   Night mode's cards are dark, so muted small text there has to be very light
+   to stay readable. Day mode's cards are genuinely light now, so this no
+   longer applies there — the normal :root --text-light is already correct. */
+html[data-theme="dark"] .main-content {
+  --text-light: #E2E8F0;
+}
+
+.main-content :is(small, label, th, dt, figcaption, .stat-label, .summary-label, .label,
+  .sublabel, .caption, .hint, .note, .period, .meta) {
+  font-weight: 600;
+}
+
+/* Hard-coded greys written inline (#9CA3AF, #6B7280, #94A3B8, #64748B) become the
+   same very light secondary colour. Browsers report inline hex as rgb(...). */
+.main-content [style*="color: rgb(156, 163, 175)"],
+.main-content [style*="color: rgb(107, 114, 128)"],
+.main-content [style*="color: rgb(148, 163, 184)"],
+.main-content [style*="color: rgb(100, 116, 139)"] {
+  color: var(--text-light) !important;
+}
+
+/* Chart axis and legend text drawn by the chart library */
+.main-content .recharts-cartesian-axis-tick-value,
+.main-content .recharts-legend-item-text,
+.main-content .recharts-polar-angle-axis-tick-value {
+  fill: var(--text-light) !important;
+  font-weight: 600;
+}
+
+/* Day mode only: the capital-letter sidebar titles (section titles, "Section
+   Overview", stage headings) are black, including their numbers and arrows.
+   Their descriptions stay white. Night mode keeps the white titles. */
+html:not([data-theme="dark"]) .sidebar-group-header .sidebar-step,
+html:not([data-theme="dark"]) .sidebar-group-header .sidebar-chevron,
+html:not([data-theme="dark"]) .sidebar-divider-step,
+html:not([data-theme="dark"]) .sidebar-group.current-stage .sidebar-step {
+  color: var(--sidebar-title);
+}
+
+html:not([data-theme="dark"]) .sidebar-group-header .sidebar-stage-caption {
+  color: var(--sidebar-text);
+}
+
+/* Small text sized inline (10-12px or roughly 0.6-0.78rem) is semi-bold too */
+.main-content [style*="font-size: 9px"],
+.main-content [style*="font-size: 10px"],
+.main-content [style*="font-size: 11px"],
+.main-content [style*="font-size: 12px"],
+.main-content [style*="font-size: 0.6"],
+.main-content [style*="font-size: 0.7"],
+.main-content [style*="font-size: 0.75rem"],
+.main-content [style*="font-size: 0.78rem"] {
+  font-weight: 600;
+}
+
+/* Day mode: every sidebar section menu (open or collapsed) is a block in the same
+   dark colour as the cards inside the page body. */
+html:not([data-theme="dark"]) .sidebar-group {
+  background: var(--section-menu-bg-day);
+  border-radius: 6px;
+  margin-bottom: 0.3rem;
+}
+
+html:not([data-theme="dark"]) .sidebar-group .sidebar-group-header:hover {
+  background: rgba(255, 255, 255, 0.07);
+}
+
+/* Day mode: the current section's number pill looks like the others (soft
+   translucent background, visible number) instead of a white pill, with a
+   little room on both sides. */
+html:not([data-theme="dark"]) .sidebar-group.current-stage .sidebar-group-header .sidebar-step {
+  background: rgba(255, 255, 255, 0.16);
+  color: var(--sidebar-title);
+  margin: 0 0.15rem;
+}

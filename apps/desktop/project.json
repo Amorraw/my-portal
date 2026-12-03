@@ -1,0 +1,64 @@
+{
+  "name": "desktop",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "application",
+  "tags": [
+    "platform:desktop"
+  ],
+  "implicitDependencies": [
+    "server",
+    "web",
+    "ml"
+  ],
+  "targets": {
+    "install": {
+      "executor": "nx:run-commands",
+      "options": {
+        "cwd": "apps/desktop",
+        "command": "npm ci"
+      }
+    },
+    "prepare-mongo": {
+      "executor": "nx:run-commands",
+      "options": {
+        "cwd": "apps/desktop",
+        "command": "node scripts/prepare-mongo-binary.js"
+      }
+    },
+    "dev": {
+      "executor": "nx:run-commands",
+      "options": {
+        "cwd": "apps/desktop",
+        "command": "npm start"
+      },
+      "dependsOn": [
+        {
+          "projects": [
+            "server",
+            "web"
+          ],
+          "target": "build"
+        }
+      ],
+      "continuous": true
+    },
+    "dist": {
+      "executor": "nx:run-commands",
+      "options": {
+        "cwd": "apps/desktop",
+        "command": "npm run dist:win"
+      },
+      "dependsOn": [
+        {
+          "projects": [
+            "server",
+            "web",
+            "ml"
+          ],
+          "target": "build"
+        },
+        "prepare-mongo"
+      ]
+    }
+  }
+}

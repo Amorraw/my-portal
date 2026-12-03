@@ -1,0 +1,19 @@
+{
+  "name": "ai",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "libs/ai/src",
+  "tags": [
+    "type:ai",
+    "platform:any"
+  ],
+  "targets": {
+    "typecheck": {
+      "executor": "nx:run-commands",
+      "options": {
+        "cwd": "libs/ai",
+        "command": "tsc -p tsconfig.json"
+      }
+    }
+  }
+}

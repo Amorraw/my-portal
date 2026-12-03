@@ -1,0 +1,375 @@
+.public-page {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 2rem 1.25rem 4rem;
+}
+
+.public-page h1 {
+  font-size: 1.6rem;
+  margin-bottom: 0.75rem;
+}
+
+.public-page-note {
+  font-size: 0.8rem;
+  color: var(--text-light);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.6rem 0.85rem;
+  margin-bottom: 1.25rem;
+}
+
+.public-page-updated {
+  font-size: 0.75rem;
+  color: var(--text-light);
+  font-style: italic;
+}
+
+.public-prose h2 {
+  font-size: 1.05rem;
+  margin: 1.5rem 0 0.5rem;
+}
+
+.public-prose p {
+  line-height: 1.65;
+  margin-bottom: 0.9rem;
+  color: var(--text);
+}
+
+/* ── Landing page ─────────────────────────────────────────────────────────── */
+
+.landing-page { max-width: 1100px; }
+
+.landing-hero {
+  text-align: center;
+  padding: 3rem 1rem 2.5rem;
+}
+
+.landing-hero h1 {
+  font-size: 2.1rem;
+  line-height: 1.25;
+  max-width: 780px;
+  margin: 0 auto 1rem;
+}
+
+.landing-hero-sub {
+  font-size: 1.02rem;
+  line-height: 1.6;
+  color: var(--text-light);
+  max-width: 620px;
+  margin: 0 auto 1.75rem;
+}
+
+.landing-cta-row {
+  display: flex;
+  justify-content: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.landing-cta-primary,
+.landing-cta-secondary {
+  display: inline-block;
+  padding: 0.75rem 1.5rem;
+  border-radius: 8px;
+  font-weight: 700;
+  text-decoration: none;
+  font-size: 0.95rem;
+}
+
+.landing-cta-primary {
+  background: var(--primary);
+  color: #fff;
+}
+
+.landing-cta-primary:hover { background: var(--primary-dark); color: #fff; }
+
+.landing-cta-secondary {
+  background: var(--bg-card);
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+
+.landing-features {
+  /* Positions the hidden height-measuring batch below (position: absolute) */
+  position: relative;
+  padding: 2.5rem 1rem;
+  text-align: center;
+  /* One width shared by the intro paragraph and the carousel (arrows included),
+     so the carousel's total footprint always matches the page's own prose width
+     rather than an independently-chosen number. */
+  --landing-content-width: 640px;
+}
+
+.landing-features h2 { font-size: 1.4rem; margin-bottom: 0.6rem; }
+
+.landing-features-intro {
+  max-width: var(--landing-content-width);
+  margin: 0 auto 2rem;
+  color: var(--text-light);
+  line-height: 1.6;
+}
+
+/* One stage at a time, with prev/next arrows either side and a dot per stage
+   underneath — this, not a grid of all six cards, is what keeps the page short:
+   the section stays out of the DOM entirely until "See how it works" reveals it. */
+.landing-carousel {
+  max-width: var(--landing-content-width);
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.1rem;
+}
+
+/* Six off-screen copies of the card, one per stage, at the same width the
+   visible one will have — used only to measure the tallest and never seen.
+   Taken out of flow entirely so it adds no height to the page. */
+.landing-carousel-measure {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: var(--landing-content-width);
+  visibility: hidden;
+  pointer-events: none;
+  z-index: -1;
+}
+
+.landing-carousel:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 4px;
+  border-radius: 12px;
+}
+
+.landing-carousel-track {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+}
+
+.landing-carousel-arrow {
+  flex: 0 0 auto;
+  width: 2.3rem;
+  height: 2.3rem;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+}
+
+.landing-carousel-arrow:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.landing-carousel-dots {
+  display: flex;
+  gap: 0.45rem;
+}
+
+.landing-carousel-dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  padding: 0;
+  border: none;
+  border-radius: 999px;
+  background: var(--border);
+  cursor: pointer;
+  transition: width 0.2s ease, background 0.2s ease;
+}
+
+.landing-carousel-dot:hover { background: var(--primary); }
+
+.landing-carousel-dot.active {
+  width: 1.35rem;
+  background: var(--primary);
+}
+
+.landing-feature-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1.1rem 1.2rem;
+  position: relative;
+  text-align: left;
+}
+
+.landing-carousel .landing-feature-card {
+  flex: 1;
+  min-width: 0;
+  animation: landing-card-in 0.2s ease;
+}
+
+@keyframes landing-card-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing-carousel .landing-feature-card { animation: none; }
+}
+
+.landing-feature-step {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  width: 1.6rem;
+  height: 1.6rem;
+  border-radius: 50%;
+  background: var(--primary);
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.landing-feature-card h3 { margin: 0 0 0.2rem; padding-right: 2rem; font-size: 1rem; }
+
+.landing-feature-caption {
+  color: var(--text-light);
+  font-size: 0.8rem;
+  margin-bottom: 0.6rem;
+}
+
+.landing-feature-blurb {
+  font-size: 0.85rem;
+  line-height: 1.55;
+  margin-bottom: 0.7rem;
+}
+
+/* Three columns, reading left-to-right then down a row (grid's default flow) —
+   a 9-item list becomes 3 short rows instead of one long column, which is most
+   of why the tallest card is no longer very much taller than the shortest. */
+.landing-feature-pages {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  column-gap: 0.85rem;
+  row-gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.78rem;
+  color: var(--text-light);
+  line-height: 1.5;
+}
+
+.landing-feature-pages li {
+  position: relative;
+  padding-left: 0.85rem;
+}
+
+/* A manual bullet rather than the native list marker: with the list as a grid
+   container, this keeps the bullet pinned to each column's own left edge
+   instead of relying on how a given browser positions a marker box inside a
+   grid cell. */
+.landing-feature-pages li::before {
+  content: "•";
+  position: absolute;
+  left: 0;
+  color: var(--text-light);
+}
+
+.landing-why {
+  padding: 2.5rem 1rem;
+  text-align: center;
+  background: var(--bg);
+  border-radius: 14px;
+}
+
+.landing-why h2 { font-size: 1.4rem; margin-bottom: 1.5rem; }
+
+.landing-why-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1.25rem;
+}
+
+.landing-why-item svg { color: var(--primary); margin-bottom: 0.5rem; }
+.landing-why-item h3 { font-size: 1rem; margin-bottom: 0.4rem; }
+.landing-why-item p { font-size: 0.85rem; line-height: 1.55; color: var(--text-light); }
+
+.landing-final-cta {
+  text-align: center;
+  padding: 3rem 1rem;
+}
+
+.landing-final-cta h2 { font-size: 1.5rem; margin-bottom: 0.4rem; }
+.landing-final-cta p { color: var(--text-light); margin-bottom: 1.25rem; }
+
+/* ── Contact form ─────────────────────────────────────────────────────────── */
+
+.contact-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  max-width: 480px;
+}
+
+.contact-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.contact-form input,
+.contact-form textarea {
+  font-family: inherit;
+  font-size: 0.9rem;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg-card);
+  color: var(--text);
+}
+
+/* Honeypot: off-screen rather than display:none — some scripts skip fields
+   hidden that way, fewer skip an absolutely-positioned one. */
+.contact-honeypot {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.contact-error {
+  color: var(--danger);
+  font-size: 0.85rem;
+}
+
+.contact-sent {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem 1.2rem;
+}
+
+.contact-sent svg { color: var(--success); flex-shrink: 0; }
+
+@media (max-width: 640px) {
+  .landing-hero h1 { font-size: 1.6rem; }
+  .landing-cta-row { flex-direction: column; align-items: stretch; }
+  .landing-carousel-arrow { width: 1.9rem; height: 1.9rem; }
+  .landing-carousel-track { gap: 0.35rem; }
+}
+
+/* Contact form: first and last name side by side, and the required-field marker */
+.contact-name-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+.contact-name-row label { min-width: 0; }
+.public-page .required-mark { color: var(--danger, #dc2626); font-weight: 700; }
+@media (max-width: 480px) { .contact-name-row { grid-template-columns: 1fr; } }

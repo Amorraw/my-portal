@@ -1,0 +1,108 @@
+/* Shared by the analytics pages (Money Flow, Cash-Flow Forecast, Mortgage
+   Renewal, Emergency Runway, What-If Sandbox) and the analytics sections added
+   to existing pages. Builds on the standard layout and the app's colour tokens,
+   so light and dark mode come for free. */
+@import './StandardLayout.css';
+
+.insight-intro {
+  font-size: 0.78rem;
+  color: var(--text-light);
+  margin: -0.5rem 0 0.9rem;
+  max-width: 70ch;
+  line-height: 1.5;
+}
+
+.insight-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  align-items: flex-end;
+  margin-bottom: 10px;
+}
+
+.insight-controls .form-group { min-width: 140px; }
+
+.insight-note {
+  font-size: 0.72rem;
+  color: var(--text-light);
+  line-height: 1.5;
+  margin: 6px 0 0;
+}
+
+.insight-warning {
+  font-size: 0.74rem;
+  color: var(--text);
+  background: color-mix(in srgb, var(--warning) 14%, transparent);
+  border-left: 3px solid var(--warning);
+  padding: 8px 10px;
+  border-radius: 4px;
+  margin: 8px 0;
+  line-height: 1.5;
+}
+
+.insight-danger {
+  border-left-color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 12%, transparent);
+}
+
+.insight-good {
+  border-left-color: var(--success);
+  background: color-mix(in srgb, var(--success) 12%, transparent);
+}
+
+.summary-label-row {
+  display: flex;
+  align-items: center;
+}
+
+.insight-chart-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.insight-chart-inner {
+  min-width: 720px;
+}
+
+.insight-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.insight-table th,
+.insight-table td {
+  text-align: left;
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--border);
+}
+
+.insight-table th {
+  font-size: 0.66rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-light);
+  font-weight: 700;
+}
+
+.insight-table td.num,
+.insight-table th.num { text-align: right; }
+
+.insight-table tr:last-child td { border-bottom: 0; }
+
+.swatch {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+  margin-right: 6px;
+  vertical-align: baseline;
+}
+
+.insight-section-title {
+  font-size: 0.82rem;
+  font-weight: 600;
+  margin: 0 0 6px;
+  color: var(--text);
+}

@@ -1,0 +1,32 @@
+[
+  {
+    "id": "sample-tracker",
+    "title": "Sample habit tracker",
+    "category": "Side project",
+    "status": "building",
+    "spaces": [
+      "wellbeing",
+      "projects"
+    ],
+    "summary": "A small app to log daily habits and see streaks.",
+    "result": "Used daily for a month.",
+    "features": [
+      "Daily check-off",
+      "Streaks and weekly view",
+      "Export to CSV"
+    ],
+    "stack": [
+      "React",
+      "TypeScript",
+      "SQLite"
+    ],
+    "repo": "https://example.com/me/habit-tracker",
+    "localPath": "C:path\tohabit-tracker",
+    "story": {
+      "situation": "Habits slipped without a record.",
+      "task": "Make logging take seconds.",
+      "action": "Built a one-screen tracker.",
+      "result": "A month of daily use."
+    }
+  }
+]

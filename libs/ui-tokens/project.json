@@ -1,0 +1,19 @@
+{
+  "name": "ui-tokens",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "libs/ui-tokens/src",
+  "tags": [
+    "type:ui",
+    "platform:any"
+  ],
+  "targets": {
+    "typecheck": {
+      "executor": "nx:run-commands",
+      "options": {
+        "cwd": "libs/ui-tokens",
+        "command": "tsc -p tsconfig.json"
+      }
+    }
+  }
+}

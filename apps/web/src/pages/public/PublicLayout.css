@@ -1,0 +1,120 @@
+/* #root is height:100% + overflow:hidden (the authenticated app scrolls only
+   inside its own .main-content), so a plain min-height:100vh column here would
+   get clipped by #root instead of scrolling. This gives the public site its
+   own scroll container, the same way .main-content does for the app. */
+.public-site {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow-y: auto;
+  background: var(--bg);
+  color: var(--text);
+}
+
+.public-header {
+  background: var(--primary);
+  flex-shrink: 0;
+}
+
+.public-header-inner {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0.75rem 1.25rem;
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.public-brand {
+  color: #fff;
+  font-weight: 700;
+  text-decoration: none;
+  font-size: 0.95rem;
+  white-space: nowrap;
+}
+
+.public-nav {
+  display: flex;
+  gap: 1.1rem;
+  flex: 1;
+}
+
+.public-nav a {
+  color: rgba(255,255,255,0.85);
+  text-decoration: none;
+  font-size: 0.85rem;
+}
+
+.public-nav a:hover { color: #fff; }
+
+.public-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.public-theme-toggle {
+  background: none;
+  border: 1px solid rgba(255,255,255,0.4);
+  border-radius: 6px;
+  color: #fff;
+  padding: 0.35rem;
+  display: inline-flex;
+  cursor: pointer;
+}
+
+.public-login-link {
+  color: #fff;
+  text-decoration: underline;
+  font-size: 0.85rem;
+}
+
+.public-cta {
+  background: #fff;
+  color: var(--primary);
+  padding: 0.4rem 0.9rem;
+  border-radius: 6px;
+  font-weight: 700;
+  font-size: 0.85rem;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.public-main {
+  flex: 1;
+}
+
+.public-footer {
+  border-top: 1px solid var(--border);
+  padding: 1.25rem;
+  flex-shrink: 0;
+}
+
+.public-footer-inner {
+  max-width: 1100px;
+  margin: 0 auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  font-size: 0.78rem;
+  color: var(--text-light);
+}
+
+.public-footer-nav {
+  display: flex;
+  gap: 1rem;
+}
+
+.public-footer-nav a {
+  color: var(--text-light);
+  text-decoration: none;
+}
+
+.public-footer-nav a:hover { color: var(--text); }
+
+@media (max-width: 640px) {
+  .public-header-inner { flex-wrap: wrap; }
+  .public-nav { order: 3; width: 100%; }
+}

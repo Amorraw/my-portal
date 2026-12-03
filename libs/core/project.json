@@ -1,0 +1,19 @@
+{
+  "name": "core",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "libs/core/src",
+  "tags": [
+    "type:core",
+    "platform:any"
+  ],
+  "targets": {
+    "typecheck": {
+      "executor": "nx:run-commands",
+      "options": {
+        "cwd": "libs/core",
+        "command": "tsc -p tsconfig.json"
+      }
+    }
+  }
+}

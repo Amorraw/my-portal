@@ -1,0 +1,193 @@
+/* NetWorth page — extends StandardLayout.css */
+@import './StandardLayout.css';
+
+.net-worth-container {
+  padding: 0;
+  max-width: 1050px;
+  margin: 0 auto;
+}
+
+.net-worth-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.net-worth-header h1 {
+  font-size: 0.92rem;
+  color: var(--text);
+  margin: 0;
+}
+
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.summary-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px;
+  box-shadow: var(--shadow);
+}
+
+.summary-label {
+  font-size: 0.68rem;
+  color: var(--text-light);
+  margin-bottom: 3px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.summary-value {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 0.15rem;
+}
+
+.summary-change {
+  font-size: 0.72rem;
+  color: #10B981;
+}
+
+.net-worth-card {
+  background: var(--primary);
+  color: white;
+  border: none;
+}
+
+.net-worth-card .summary-label {
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.net-worth-card .summary-value {
+  color: white;
+}
+
+.net-worth-card .summary-change {
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.charts-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.chart-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px;
+  box-shadow: var(--shadow);
+}
+
+.chart-card h3 {
+  margin: 0 0 6px 0;
+  color: var(--text);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.trends-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px;
+  box-shadow: var(--shadow);
+  margin-bottom: 10px;
+}
+
+.trends-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.trends-header h3 {
+  margin: 0;
+  color: var(--text);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.trends-header select {
+  padding: 0.25rem 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  cursor: pointer;
+  background: var(--bg-card);
+  color: var(--text);
+  font-size: 0.72rem;
+}
+
+.breakdown-section {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 8px;
+}
+
+.breakdown-column {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px;
+  box-shadow: var(--shadow);
+}
+
+.breakdown-column h3 {
+  margin: 0 0 6px 0;
+  color: var(--text);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.breakdown-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.breakdown-item {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.4rem 0.5rem;
+  background: var(--bg);
+  border-radius: 0.5rem;
+  font-size: 0.72rem;
+}
+
+.breakdown-item.total {
+  background: var(--border);
+  font-weight: 600;
+  margin-top: 0.5rem;
+}
+
+.breakdown-label {
+  color: var(--text-light);
+  text-transform: capitalize;
+}
+
+.breakdown-value {
+  color: var(--text);
+  font-weight: 500;
+}
+
+@media (max-width: 768px) {
+  .net-worth-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+
+  .summary-grid { grid-template-columns: 1fr; }
+  .charts-grid { grid-template-columns: 1fr; }
+  .breakdown-section { grid-template-columns: 1fr; }
+}

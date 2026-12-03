@@ -1,0 +1,50 @@
+# Local guardrails: stop secrets and personal financial data from being committed.
+#
+# One-time setup in each clone:
+#   winget install Gitleaks.Gitleaks    (macOS: `brew install gitleaks`)
+#   py -m pip install pre-commit        (`pip` on macOS/Linux)
+#   pre-commit install
+# then restart the terminal so `gitleaks` is on PATH.
+#
+# Scan everything (e.g. before pushing):   pre-commit run --all-files
+#
+# This uses the installed gitleaks binary (`gitleaks-system`) rather than
+# pre-commit's own Go build, which does not produce a working binary on Windows.
+
+repos:
+  # Detects hard-coded credentials (API keys, tokens, private keys, connection
+  # strings) in the staged changes. Values are redacted in the output.
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.30.1
+    hooks:
+      - id: gitleaks-system
+        # Upstream omits this for the system variant, so pre-commit would append
+        # every filename to the command and gitleaks would reject it. It scans
+        # the staged changes itself (--staged), so it needs no file list.
+        pass_filenames: false
+
+  # Catches the "accidentally committed a huge file" mistake (installers,
+  # node_modules, database binaries) that once bloated this repo to 642 MB.
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: check-added-large-files
+        args: ["--maxkb=1000"]
+
+  # Real bank statements and env files must never enter git, whatever they
+  # contain. Use the app's demo profiles for test data. `.env.example` is fine.
+  - repo: local
+    hooks:
+      - id: forbid-personal-data
+        name: Block personal financial data and .env files
+        language: fail
+        entry: "Refusing to commit personal financial data or a real .env file (see .gitignore). Use demo profiles or synthetic data instead."
+        files: '(^data/|(^|/)\.env$|\.(csv|ofx|qfx|xlsx?)$|statement.*\.pdf$)'
+
+      # No school, course-provider, service or personal names in committed files.
+      # The names come from local/neutral-denylist.txt (git-ignored); see docs/local-data.md.
+      - id: neutral-names
+        name: Keep committed files free of provider and personal names
+        language: system
+        entry: node tools/dev/check-neutral.mjs --staged
+        pass_filenames: false

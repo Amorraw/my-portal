@@ -1,0 +1,279 @@
+// Electron main process for the standalone desktop build.
+//
+// Spawns the already-built Express server (server/dist/index.js) as a child
+// process using Electron's own bundled Node runtime (ELECTRON_RUN_AS_NODE —
+// no system Node.js install required), plus the PyInstaller-packaged ML
+// service as a second child process, then opens a window pointing at the
+// server's local URL once it reports ready. Both children are configured to
+// use a persistent, bundled-binary embedded MongoDB (see server/src/db.ts's
+// DESKTOP_DB_PATH branch) instead of Atlas.
+const { app, BrowserWindow, dialog, ipcMain, net: electronNet } = require("electron");
+const { spawn } = require("child_process");
+const path = require("path");
+const fs = require("fs");
+const crypto = require("crypto");
+const net = require("net");
+
+const isPackaged = app.isPackaged;
+const resourcesPath = isPackaged ? process.resourcesPath : path.join(__dirname, "..");
+
+const SERVER_ENTRY = isPackaged
+  ? path.join(resourcesPath, "server", "dist", "index.js")
+  : path.join(__dirname, "..", "server", "dist", "index.js");
+
+// A PyInstaller --onedir build (an exe beside its _internal folder), not
+// --onefile: a one-file exe unpacks itself to %TEMP% on every launch, and
+// antivirus (seen with Trend Micro) can silently stop that, so the ML
+// service exited with code 0 before ever listening.
+const ML_EXE = isPackaged
+  ? path.join(resourcesPath, "ml", "persfin-ml.exe")
+  : path.join(__dirname, "..", "ml", "dist", "persfin-ml", "persfin-ml.exe");
+
+const MONGO_BINARY_DIR = isPackaged
+  ? path.join(resourcesPath, "mongodb-binaries")
+  : path.join(__dirname, "resources", "mongodb-binaries");
+
+const userDataDir = app.getPath("userData");
+const dbPath = path.join(userDataDir, "data", "db");
+const secretsPath = path.join(userDataDir, "secrets.json");
+// Non-secret launch settings (kept out of secrets.json, whose contents are all
+// passed to the server as environment variables).
+const settingsPath = path.join(userDataDir, "desktop-settings.json");
+
+let serverProcess = null;
+let mlProcess = null;
+let mainWindow = null;
+
+function findMongoBinary() {
+  const files = fs.readdirSync(MONGO_BINARY_DIR).filter((f) => f.startsWith("mongod"));
+  if (files.length === 0) throw new Error(`No bundled mongod binary found in ${MONGO_BINARY_DIR}`);
+  return path.join(MONGO_BINARY_DIR, files[0]);
+}
+
+// Every secret the server (and ML service) needs in production mode. The
+// server refuses to start without SESSION_SECRET, ENCRYPTION_KEY and
+// ALTCHA_HMAC_KEY (server/src/config.ts); ML_API_KEY is shared by both
+// children so the ML service only answers the local server, as on Render.
+const SECRET_GENERATORS = {
+  SESSION_SECRET: () => crypto.randomBytes(32).toString("hex"),
+  SETUP_SECRET: () => crypto.randomBytes(32).toString("hex"),
+  ENCRYPTION_KEY: () => crypto.randomBytes(32).toString("base64"),
+  ALTCHA_HMAC_KEY: () => crypto.randomBytes(32).toString("hex"),
+  ML_API_KEY: () => crypto.randomBytes(32).toString("hex"),
+};
+
+// Any other entry in secrets.json is passed to the server too. That is how the
+// optional in-app assistant gets its key: add "ANTHROPIC_API_KEY": "sk-ant-..."
+// to the file (or set it as a Windows user environment variable) and restart.
+// Without it the assistant shows "not set up" and everything else works.
+//
+// Stable across restarts: regenerating these on every launch would silently
+// invalidate old sessions and make previously-encrypted Plaid tokens
+// undecryptable, so generate once and persist to disk. An install made by an
+// older version keeps its existing values and only gains the keys it lacks.
+function loadOrCreateSecrets() {
+  const secrets = fs.existsSync(secretsPath)
+    ? JSON.parse(fs.readFileSync(secretsPath, "utf8"))
+    : {};
+  let changed = false;
+  for (const [name, generate] of Object.entries(SECRET_GENERATORS)) {
+    if (!secrets[name]) {
+      secrets[name] = generate();
+      changed = true;
+    }
+  }
+  if (changed) {
+    fs.mkdirSync(userDataDir, { recursive: true });
+    fs.writeFileSync(secretsPath, JSON.stringify(secrets, null, 2), { mode: 0o600 });
+  }
+  return secrets;
+}
+
+function findFreePort() {
+  return new Promise((resolve, reject) => {
+    const srv = net.createServer();
+    srv.listen(0, "127.0.0.1", () => {
+      const { port } = srv.address();
+      srv.close(() => resolve(port));
+    });
+    srv.on("error", reject);
+  });
+}
+
+function isPortFree(port) {
+  return new Promise((resolve) => {
+    const srv = net.createServer();
+    srv.once("error", () => resolve(false));
+    srv.listen(port, "127.0.0.1", () => srv.close(() => resolve(true)));
+  });
+}
+
+// The window's origin is http://127.0.0.1:<port>, and the browser keeps
+// localStorage per origin, so a new random port every launch silently wiped
+// everything pages save there (Credit Score Optimizer accounts, theme, import
+// preferences). Reuse the first port picked; take a new one only if it is busy.
+async function pickAppPort() {
+  let settings = {};
+  try {
+    settings = JSON.parse(fs.readFileSync(settingsPath, "utf8"));
+  } catch {
+    // First launch, or an unreadable file: start fresh.
+  }
+  const saved = Number(settings.appPort);
+  if (Number.isInteger(saved) && saved > 1024 && saved < 65536 && (await isPortFree(saved))) return saved;
+  if (saved) console.warn(`[main] saved port ${saved} is busy; using a new one (pages' saved browser data will not show this time)`);
+  const port = await findFreePort();
+  try {
+    fs.mkdirSync(userDataDir, { recursive: true });
+    fs.writeFileSync(settingsPath, JSON.stringify({ ...settings, appPort: port }, null, 2));
+  } catch (err) {
+    console.warn("[main] could not save the app port:", err.message);
+  }
+  return port;
+}
+
+// Uses Electron's own net module (Chromium's network stack) rather than
+// Node's http — Node's http client can fail to reach 127.0.0.1 from
+// Electron's main process in some environments/sandboxes even though the
+// target port is genuinely open, while electron.net does not have that issue.
+function waitForHttp(url, timeoutMs) {
+  const deadline = Date.now() + timeoutMs;
+  let attempts = 0;
+  return new Promise((resolve, reject) => {
+    const attempt = () => {
+      attempts++;
+      const req = electronNet.request({ method: "GET", url });
+      req.on("response", (res) => {
+        console.log(`[main] waitForHttp ${url} -> ${res.statusCode} after ${attempts} attempts`);
+        res.on("data", () => {});
+        resolve();
+      });
+      req.on("error", (err) => {
+        if (attempts <= 3 || attempts % 10 === 0) console.log(`[main] waitForHttp ${url} attempt ${attempts} error: ${err.message}`);
+        if (Date.now() > deadline) reject(new Error(`Timed out waiting for ${url} after ${attempts} attempts`));
+        else setTimeout(attempt, 300);
+      });
+      req.end();
+    };
+    attempt();
+  });
+}
+
+async function startMlService(secrets) {
+  const mlPort = await findFreePort();
+  console.log(`[main] spawning ML exe: ${ML_EXE} on port ${mlPort}`);
+  mlProcess = spawn(ML_EXE, [], {
+    env: { ...process.env, PORT: String(mlPort), ML_API_KEY: secrets.ML_API_KEY },
+    stdio: "pipe",
+  });
+  mlProcess.on("error", (err) => console.error(`[ml] spawn error:`, err));
+  mlProcess.on("exit", (code, signal) => console.error(`[ml] exited (code=${code}, signal=${signal})`));
+  mlProcess.stdout.on("data", (d) => console.log(`[ml] ${d}`.trim()));
+  mlProcess.stderr.on("data", (d) => console.error(`[ml] ${d}`.trim()));
+  // Antivirus often subjects a newly installed, unsigned exe and its DLLs to
+  // real-time scanning on first launch, which can make individual connection
+  // attempts take seconds rather than failing instantly, so a generous
+  // timeout avoids a false failure.
+  await waitForHttp(`http://127.0.0.1:${mlPort}/health`, 180000);
+  return mlPort;
+}
+
+async function startServer(mlPort, secrets) {
+  fs.mkdirSync(dbPath, { recursive: true });
+  const appPort = await pickAppPort();
+  const mongoBinary = findMongoBinary();
+
+  serverProcess = spawn(
+    process.execPath,
+    [SERVER_ENTRY],
+    {
+      cwd: path.dirname(SERVER_ENTRY),
+      env: {
+        ...process.env,
+        ELECTRON_RUN_AS_NODE: "1",
+        NODE_ENV: "production",
+        PORT: String(appPort),
+        DESKTOP_DB_PATH: dbPath,
+        MONGOMS_SYSTEM_BINARY: mongoBinary,
+        ML_SERVICE_URL: `http://127.0.0.1:${mlPort}`,
+        APP_URL: `http://127.0.0.1:${appPort}`,
+        ...secrets,
+      },
+      stdio: "pipe",
+    }
+  );
+  serverProcess.on("error", (err) => console.error(`[server] spawn error:`, err));
+  serverProcess.on("exit", (code, signal) => console.error(`[server] exited (code=${code}, signal=${signal})`));
+  serverProcess.stdout.on("data", (d) => console.log(`[server] ${d}`.trim()));
+  serverProcess.stderr.on("data", (d) => console.error(`[server] ${d}`.trim()));
+  console.log(`[main] spawning server: ${SERVER_ENTRY} on port ${appPort}, cwd=${path.dirname(SERVER_ENTRY)}`);
+  await waitForHttp(`http://127.0.0.1:${appPort}/`, 120000);
+  return appPort;
+}
+
+function stopChildren() {
+  for (const proc of [serverProcess, mlProcess]) {
+    if (proc && !proc.killed) proc.kill();
+  }
+}
+
+async function createWindow() {
+  try {
+    const secrets = loadOrCreateSecrets();
+    const mlPort = await startMlService(secrets);
+    const appPort = await startServer(mlPort, secrets);
+
+    mainWindow = new BrowserWindow({
+      width: 1280,
+      height: 860,
+      webPreferences: {
+        contextIsolation: true,
+        nodeIntegration: false,
+        preload: path.join(__dirname, "preload.js"),
+      },
+    });
+    await mainWindow.loadURL(`http://127.0.0.1:${appPort}/`);
+  } catch (err) {
+    console.error("Startup failed:", err);
+    dialog.showErrorBox(
+      "PersFin failed to start",
+      `The app's background services didn't start correctly:\n\n${err.message}\n\n` +
+        `If this is the first time you've run PersFin, your antivirus may be scanning the ` +
+        `newly-installed files and slowing this down — try running it again, and consider ` +
+        `adding an exclusion for the install folder if this keeps happening.`
+    );
+    app.quit();
+  }
+}
+
+// The page's alert/confirm, routed here by preload.js. A native message box
+// owned by the window, followed by an explicit focus, avoids Electron's
+// built-in dialogs leaving text fields unable to take typing on Windows.
+ipcMain.on("persfin:dialog", (event, { kind, message }) => {
+  const owner = BrowserWindow.fromWebContents(event.sender);
+  const isConfirm = kind === "confirm";
+  const options = {
+    type: isConfirm ? "question" : "info",
+    title: "PersFin",
+    message: String(message ?? ""),
+    buttons: isConfirm ? ["OK", "Cancel"] : ["OK"],
+    defaultId: 0,
+    cancelId: isConfirm ? 1 : 0,
+    noLink: true,
+  };
+  const choice = owner ? dialog.showMessageBoxSync(owner, options) : dialog.showMessageBoxSync(options);
+  if (owner && !owner.isDestroyed()) {
+    owner.focus();
+    owner.webContents.focus();
+  }
+  event.returnValue = isConfirm ? choice === 0 : undefined;
+});
+
+app.whenReady().then(createWindow);
+
+app.on("window-all-closed", () => {
+  stopChildren();
+  if (process.platform !== "darwin") app.quit();
+});
+
+app.on("before-quit", stopChildren);

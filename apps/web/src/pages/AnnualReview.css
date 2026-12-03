@@ -1,0 +1,311 @@
+/* AnnualReview page — extends StandardLayout.css */
+@import './StandardLayout.css';
+
+.annual-review-container {
+  max-width: 1050px;
+  margin: 0 auto;
+}
+
+.annual-review-header {
+  margin-bottom: 10px;
+}
+
+.annual-review-header h1 {
+  font-size: 0.92rem;
+  margin: 0 0 4px 0;
+  color: var(--text);
+}
+
+.annual-review-header p {
+  font-size: 0.72rem;
+  margin: 0;
+  color: var(--text-light);
+}
+
+/* ── Controls ────────────────────────────────── */
+.controls-bar {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.controls-bar input {
+  padding: 0.32rem 0.72rem;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  font-size: 0.78rem;
+  flex: 1;
+  min-width: 200px;
+  background: var(--bg-card);
+  color: var(--text);
+}
+
+.controls-bar input:focus {
+  outline: none;
+  border-color: var(--primary);
+}
+
+/* ── Category Tabs ──────────────────────────── */
+.category-tabs {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+}
+
+.category-tab {
+  padding: 0.32rem 0.72rem;
+  background: var(--bg-card);
+  border: 2px solid var(--border);
+  border-radius: 4px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  white-space: nowrap;
+  color: var(--text);
+}
+
+.category-tab.active {
+  background: var(--primary);
+  color: white;
+  border-color: var(--primary);
+}
+
+.category-tab:hover:not(.active) {
+  border-color: var(--primary);
+  color: var(--primary-text);
+}
+
+/* ── Checklist ──────────────────────────────── */
+.checklist-container {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.checklist-item {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px;
+  box-shadow: var(--shadow);
+  border-left: 4px solid var(--primary);
+  transition: all 0.2s;
+}
+
+.checklist-item.completed {
+  background: var(--bg);
+  opacity: 0.75;
+}
+
+.checklist-item.completed .task-title {
+  text-decoration: line-through;
+  color: var(--text-light);
+}
+
+.checklist-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.checklist-checkbox {
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  cursor: pointer;
+  accent-color: var(--primary);
+}
+
+.task-info { flex: 1; }
+
+.task-title {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text);
+  margin: 0;
+}
+
+.task-detail {
+  font-size: 0.72rem;
+  color: var(--text-light);
+  margin: 3px 0 0 0;
+  line-height: 1.4;
+}
+
+.priority-badge {
+  display: inline-block;
+  font-size: 0.65rem;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-weight: 600;
+  text-transform: uppercase;
+  white-space: nowrap;
+  margin-left: 6px;
+}
+
+.priority-badge.high { background: #ffebee; color: #d32f2f; }
+.priority-badge.medium { background: #fff3e0; color: #f57c00; }
+.priority-badge.low { background: #e8f5e9; color: #2e7d32; }
+
+[data-theme="dark"] .priority-badge.high { background: rgba(211,47,47,0.15); color: #ef9a9a; }
+[data-theme="dark"] .priority-badge.medium { background: rgba(245,124,0,0.15); color: #ffcc80; }
+[data-theme="dark"] .priority-badge.low { background: rgba(46,125,50,0.15); color: #a5d6a7; }
+
+/* ── Progress Section ────────────────────────── */
+.progress-section {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px;
+  margin-bottom: 10px;
+  box-shadow: var(--shadow);
+}
+
+.progress-section h3 {
+  margin: 0 0 6px 0;
+  font-size: 0.75rem;
+  color: var(--text);
+}
+
+.progress-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.stat-item {
+  background: var(--bg);
+  border-radius: 6px;
+  padding: 8px;
+  text-align: center;
+}
+
+.stat-item .label {
+  font-size: 0.68rem;
+  color: var(--text-light);
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+
+.stat-item .value {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.progress-bar-container {
+  background: var(--border);
+  height: 8px;
+  border-radius: 4px;
+  overflow: hidden;
+  margin-top: 6px;
+}
+
+.progress-bar-fill {
+  height: 100%;
+  background: var(--primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-size: 0.65rem;
+  font-weight: 600;
+  transition: width 0.3s ease;
+}
+
+/* ── Category Summary ────────────────────────── */
+.category-summary {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px;
+  margin-bottom: 8px;
+  box-shadow: var(--shadow);
+  border-left: 4px solid var(--primary);
+}
+
+.category-summary h3 {
+  margin: 0 0 6px 0;
+  font-size: 0.75rem;
+  color: var(--text);
+  font-weight: 600;
+}
+
+.category-stats {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.category-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.category-stat .count {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--primary-text);
+}
+
+.category-stat .label {
+  font-size: 0.68rem;
+  color: var(--text-light);
+}
+
+.mini-progress-bar {
+  height: 6px;
+  background: var(--border);
+  border-radius: 3px;
+  width: 100px;
+  overflow: hidden;
+  flex: 1;
+}
+
+.mini-progress-bar-fill {
+  height: 100%;
+  background: var(--primary);
+  transition: width 0.3s ease;
+}
+
+/* ── Empty State ────────────────────────────── */
+.empty-state {
+  text-align: center;
+  padding: 24px;
+  background: var(--bg-card);
+  border-radius: 8px;
+  border: 2px dashed var(--border);
+}
+
+.empty-state p {
+  margin: 6px 0;
+  font-size: 0.78rem;
+  color: var(--text-light);
+}
+
+.empty-state h3 {
+  margin: 0 0 6px 0;
+  font-size: 0.82rem;
+  color: var(--text);
+}
+
+/* ── Responsive ─────────────────────────────── */
+@media (max-width: 768px) {
+  .controls-bar { flex-direction: column; }
+  .controls-bar input { min-width: auto; width: 100%; }
+  .category-tabs { gap: 4px; }
+  .category-tab { font-size: 0.7rem; padding: 0.28rem 0.6rem; }
+  .progress-stats { grid-template-columns: 1fr; }
+  .category-stats { flex-direction: column; align-items: flex-start; }
+  .mini-progress-bar { width: 100%; }
+  .checklist-header { flex-direction: column; }
+  .priority-badge { margin-left: 0; margin-top: 4px; }
+}

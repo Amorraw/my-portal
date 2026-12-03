@@ -1,0 +1,25 @@
+{
+  "compilerOptions": {
+    "target": "ES2020",
+    "module": "commonjs",
+    "lib": ["ES2020"],
+    "outDir": "./dist",
+    "rootDir": "./src",
+    "strict": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
+    "resolveJsonModule": true,
+    "moduleResolution": "node",
+    "types": ["node"]
+  },
+  "include": ["src/**/*"],
+  "exclude": ["node_modules", "src/__tests__"],
+  "ts-node": {
+    // Without this, ts-node seeds its type-checking program by following
+    // require()/import from the entry file only, so an ambient .d.ts that
+    // nothing imports (src/types/altcha-lib.d.ts) is invisible to it even
+    // though `tsc --noEmit` (which honours "include" directly) sees it fine.
+    "files": true
+  }
+}

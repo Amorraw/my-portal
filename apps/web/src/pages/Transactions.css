@@ -1,0 +1,10 @@
+/* Transactions page — extends StandardLayout.css */
+@import './StandardLayout.css';
+
+.transactions-container {
+  max-width: 1050px;
+  margin: 0 auto;
+}
+
+/* Pager buttons: icon and label on one line */
+.btn-secondary svg { vertical-align: -3px; }

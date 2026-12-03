@@ -1,0 +1,63 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "lib": [
+      "ES2022",
+      "DOM"
+    ],
+    "strict": true,
+    "skipLibCheck": true,
+    "esModuleInterop": true,
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "declaration": false,
+    "noEmit": true,
+    "baseUrl": ".",
+    "paths": {
+      "@my-portal/core": [
+        "libs/core/src/index.ts"
+      ],
+      "@my-portal/data": [
+        "libs/data/src/index.ts"
+      ],
+      "@my-portal/security": [
+        "libs/security/src/index.ts"
+      ],
+      "@my-portal/ui-tokens": [
+        "libs/ui-tokens/src/index.ts"
+      ],
+      "@my-portal/ai": [
+        "libs/ai/src/index.ts"
+      ],
+      "@my-portal/feature-home": [
+        "libs/feature-home/src/index.ts"
+      ],
+      "@my-portal/feature-wellbeing": [
+        "libs/feature-wellbeing/src/index.ts"
+      ],
+      "@my-portal/feature-education": [
+        "libs/feature-education/src/index.ts"
+      ],
+      "@my-portal/feature-careers": [
+        "libs/feature-careers/src/index.ts"
+      ],
+      "@my-portal/feature-projects": [
+        "libs/feature-projects/src/index.ts"
+      ],
+      "@my-portal/feature-finance": [
+        "libs/feature-finance/src/index.ts"
+      ],
+      "@my-portal/feature-goals": [
+        "libs/feature-goals/src/index.ts"
+      ],
+      "@my-portal/feature-lifestyle": [
+        "libs/feature-lifestyle/src/index.ts"
+      ],
+      "@my-portal/feature-news": [
+        "libs/feature-news/src/index.ts"
+      ]
+    }
+  }
+}

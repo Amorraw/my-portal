@@ -1,0 +1,253 @@
+.section-guide-hero {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  margin-bottom: 1rem;
+}
+
+.section-guide-hero h1 { margin: 0; }
+
+.section-guide-step {
+  flex: 0 0 auto;
+  min-width: 2.6rem;
+  height: 2.6rem;
+  padding: 0 0.5rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: var(--primary);
+  color: #fff;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.section-guide-eyebrow {
+  margin: 0;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-light);
+}
+
+.section-guide-caption {
+  margin: 0.15rem 0 0;
+  color: var(--text-light);
+  font-size: 0.85rem;
+}
+
+.section-guide-text .card p {
+  margin: 0;
+  line-height: 1.55;
+  font-size: 0.85rem;
+}
+
+.section-guide-heading {
+  margin: 1.2rem 0 0.6rem;
+  font-size: 1rem;
+}
+
+.section-guide-stage-label {
+  margin: 0.8rem 0 0.4rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-light);
+}
+
+.section-guide-stage-label > span:first-child {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.2rem;
+  height: 1.2rem;
+  margin-right: 0.3rem;
+  border-radius: 50%;
+  background: var(--primary);
+  color: #fff;
+  font-size: 0.64rem;
+}
+
+.section-guide-stage-caption {
+  text-transform: none;
+  letter-spacing: normal;
+  font-weight: 400;
+}
+
+/* One flat row per page, stacked top to bottom */
+.section-guide-list {
+  /* Two cards per row, filling left to right, wrapping to a new row as needed */
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  align-items: stretch;
+}
+
+.section-guide-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding: 0.7rem 0.85rem;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  text-decoration: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.section-guide-row:hover {
+  border-color: var(--primary);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.section-guide-row-head {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.section-guide-row-title {
+  font-weight: 700;
+  font-size: 0.88rem;
+}
+
+.section-guide-row-blurb {
+  font-size: 0.78rem;
+  color: var(--text-light);
+}
+
+.section-guide-row-open {
+  margin-left: auto;
+  color: var(--primary-text);
+  font-weight: 600;
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+
+/* Data on the left (about a fifth), bullets on the right (the rest) */
+.section-guide-row-body {
+  display: grid;
+  grid-template-columns: minmax(195px, 25%) 1fr;
+  gap: 0.9rem;
+  align-items: start;
+}
+
+/* No figures for this page: the bullets take the whole row, flush left */
+.section-guide-row-body.section-guide-no-data {
+  /* One column across the full row; the bullet panel fills it */
+  grid-template-columns: 1fr;
+}
+
+.section-guide-stats {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0.5rem 0.6rem;
+  background: var(--bg);
+  border-radius: 6px;
+}
+
+.section-guide-stats > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.6rem;
+  font-size: 0.75rem;
+}
+
+.section-guide-stats dt { color: var(--text-light); }
+
+.section-guide-stats dd {
+  margin: 0;
+  font-weight: 700;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.section-guide-stats dd.negative { color: #dc2626; }
+
+/* Bullets stacked top to bottom, each starting on its own line */
+.section-guide-bullets {
+  margin: 0;
+  padding-left: 1.1rem;
+  font-size: 0.78rem;
+  line-height: 1.55;
+  text-align: left;
+}
+
+@media (max-width: 700px) {
+  .section-guide-row-body { grid-template-columns: 1fr; }
+}
+
+/* ── Overrides: bullets without data, and the three text sections ─────────── */
+
+/* No figures: show the bullets in the same panel style as the figures column,
+   starting at the left edge, with no extra indent or trailing space. */
+.section-guide-row-body.section-guide-no-data .section-guide-bullets {
+  padding: 0.5rem 0.6rem;
+  background: var(--bg);
+  border-radius: 6px;
+  list-style-position: inside;
+}
+
+/* "Why it matters" etc.: same look as the rows below, a touch larger to read as body text */
+.section-guide-text .card {
+  padding: 0.7rem 0.85rem;
+  border: 1px solid var(--border);
+  box-shadow: none;
+}
+
+.section-guide-text .card h3 {
+  margin: 0 0 0.3rem;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--text);
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+.section-guide-text .card p {
+  font-size: 0.82rem;
+  line-height: 1.6;
+  color: var(--text);
+}
+
+.section-guide-row-icon {
+  display: inline-flex;
+  vertical-align: -2px;
+  margin-right: 0.25rem;
+}
+
+.section-guide-row-open { display: inline-flex; align-items: center; gap: 0.15rem; }
+
+/* Subtitles on the section landing pages use the same solid white as the sidebar
+   titles. The section title and "What's in this section" keep their own styling. */
+.section-guide-eyebrow,
+.section-guide-caption,
+.section-guide-stage-label,
+.section-guide-stage-caption,
+.section-guide-row-blurb,
+.section-guide-stats dt {
+  color: var(--sidebar-title);
+}
+
+/* Rows with no figures are tighter: less padding and gap, and the bullet panel
+   uses the same padding as the figures panel in the other rows. */
+.section-guide-row.section-guide-compact {
+  padding: 0.55rem 0.85rem;
+  gap: 0.4rem;
+}
+
+.section-guide-row-body.section-guide-no-data .section-guide-bullets {
+  padding: 0.5rem 0.6rem;
+  line-height: 1.45;
+  max-width: 100%;
+}
+
+/* One card per row on narrow screens */
+@media (max-width: 800px) {
+  .section-guide-list { grid-template-columns: minmax(0, 1fr); }
+}

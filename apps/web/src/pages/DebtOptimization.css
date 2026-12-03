@@ -1,0 +1,427 @@
+/* DebtOptimization page — extends StandardLayout.css */
+@import './StandardLayout.css';
+
+.debt-optimization-container {
+  max-width: 1050px;
+  margin: 0 auto;
+}
+
+.debt-header {
+  margin-bottom: 16px;
+}
+
+.debt-header h1 {
+  font-size: 0.92rem;
+  margin: 0;
+  color: var(--text);
+}
+
+.debt-header p {
+  font-size: 0.72rem;
+  margin: 4px 0 0 0;
+  color: var(--text-light);
+}
+
+.debt-section {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px;
+  margin-bottom: 8px;
+  box-shadow: var(--shadow);
+}
+
+.debt-section h2 {
+  color: var(--text);
+  font-size: 0.82rem;
+  margin-top: 0;
+  margin-bottom: 8px;
+  border-bottom: 2px solid var(--border);
+  padding-bottom: 5px;
+}
+
+.debt-section h3 {
+  color: var(--text);
+  font-size: 0.75rem;
+  margin-top: 8px;
+  margin-bottom: 5px;
+}
+
+.no-debts {
+  text-align: center;
+  color: var(--text-light);
+  padding: 16px 10px;
+  font-size: 0.78rem;
+}
+
+.debt-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 8px;
+}
+
+.debt-card {
+  border: 2px solid var(--border);
+  border-radius: 8px;
+  padding: 8px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  background: var(--bg-card);
+}
+
+.debt-card input[type="checkbox"] { display: none; }
+
+/* A selected card keeps the hover highlight until it is clicked again */
+.debt-card:hover,
+.debt-card.selected {
+  border-color: var(--primary);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.debt-card input[type="checkbox"]:checked + label {
+  background: var(--bg);
+}
+
+.debt-card label {
+  display: block;
+  cursor: pointer;
+  width: 100%;
+}
+
+.debt-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 5px;
+}
+
+.debt-info strong {
+  color: var(--text);
+  font-size: 0.78rem;
+}
+
+.debt-type {
+  background: var(--primary);
+  color: white;
+  padding: 1px 6px;
+  border-radius: 12px;
+  font-size: 0.68rem;
+}
+
+.debt-details {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.72rem;
+}
+
+.balance {
+  color: #d32f2f;
+  font-weight: bold;
+}
+
+.rate {
+  color: #f57c00;
+  font-weight: bold;
+}
+
+.strategy-selector {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.strategy-option {
+  border: 2px solid var(--border);
+  border-radius: 8px;
+  padding: 8px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  background: var(--bg-card);
+}
+
+.strategy-option:hover {
+  border-color: var(--primary);
+  background: var(--bg);
+}
+
+.strategy-option input[type="radio"] {
+  margin-right: 10px;
+  cursor: pointer;
+}
+
+.strategy-option label {
+  cursor: pointer;
+  display: block;
+  color: var(--text);
+  font-size: 0.78rem;
+}
+
+.strategy-option small {
+  color: var(--text-light);
+  display: block;
+  margin-top: 4px;
+  font-size: 0.68rem;
+}
+
+.hybrid-weighting {
+  background: var(--bg);
+  padding: 10px;
+  border-radius: 8px;
+  margin-top: 8px;
+}
+
+.hybrid-weighting label {
+  display: block;
+  font-weight: bold;
+  margin-bottom: 5px;
+  font-size: 0.72rem;
+  color: var(--text);
+}
+
+.hybrid-weighting input[type="range"] {
+  width: 100%;
+  margin: 10px 0;
+}
+
+.hybrid-weighting span {
+  display: block;
+  color: var(--primary-text);
+  font-weight: bold;
+}
+
+.budget-input {
+  background: var(--bg);
+  padding: 10px;
+  border-radius: 8px;
+}
+
+.budget-input label {
+  display: block;
+  font-weight: bold;
+  margin-bottom: 5px;
+  color: var(--text);
+  font-size: 0.72rem;
+}
+
+.input-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.input-group span {
+  font-size: 0.82rem;
+  font-weight: bold;
+  color: var(--primary-text);
+}
+
+.input-group input[type="number"],
+.input-group input[type="text"],
+.input-group select {
+  padding: 5px 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-size: 0.8rem;
+  flex: 1;
+  background: var(--bg-card);
+  color: var(--text);
+}
+
+.input-group input[type="number"]:focus,
+.input-group input[type="text"]:focus,
+.input-group select:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(79, 99, 150, 0.1);
+}
+
+.extra-payment {
+  display: block;
+  margin-top: 10px;
+  color: #2e7d32;
+  font-weight: bold;
+}
+
+.button-group {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.results { background: var(--bg-card); }
+
+.plan-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.plan-stat {
+  background: var(--bg-card);
+  padding: 10px;
+  border-radius: 8px;
+  border-left: 4px solid var(--primary);
+  box-shadow: var(--shadow);
+  border: 1px solid var(--border);
+  border-left-width: 4px;
+  border-left-color: var(--primary);
+}
+
+.plan-stat .label {
+  display: block;
+  color: var(--text-light);
+  font-size: 0.7rem;
+  margin-bottom: 4px;
+}
+
+.plan-stat .value {
+  display: block;
+  color: var(--text);
+  font-size: 0.92rem;
+  font-weight: bold;
+}
+
+.comparisons { margin-top: 8px; }
+
+.comparisons h3 {
+  margin-top: 0;
+  color: var(--text);
+  font-size: 0.75rem;
+}
+
+.comparison-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 8px;
+}
+
+.comparison-card {
+  background: var(--bg-card);
+  padding: 10px;
+  border-radius: 8px;
+  border: 2px solid var(--border);
+  transition: all 0.3s ease;
+}
+
+.comparison-card:hover {
+  border-color: var(--primary);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.comparison-card h4 {
+  color: var(--primary-text);
+  margin-top: 0;
+  font-size: 0.75rem;
+}
+
+.comparison-card .stat {
+  margin: 4px 0;
+  color: var(--text-light);
+  font-size: 0.72rem;
+}
+
+.comparison-card .stat strong {
+  color: var(--text);
+  font-size: 0.78rem;
+}
+
+.savings {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--border);
+  color: #2e7d32;
+  font-size: 0.72rem;
+}
+
+.tool-subsection {
+  background: var(--bg);
+  padding: 10px;
+  border-radius: 8px;
+  margin-bottom: 8px;
+}
+
+.tool-subsection h3 {
+  margin-top: 0;
+  color: var(--text);
+  font-size: 0.75rem;
+}
+
+.tool-subsection p {
+  color: var(--text-light);
+  margin-bottom: 6px;
+  font-size: 0.72rem;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 8px;
+  align-items: flex-end;
+  margin-bottom: 8px;
+}
+
+.form-row > div {
+  display: flex;
+  flex-direction: column;
+}
+
+.form-row label {
+  font-weight: bold;
+  margin-bottom: 4px;
+  color: var(--text);
+  font-size: 0.72rem;
+}
+
+.form-row select {
+  padding: 5px 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-size: 0.8rem;
+  cursor: pointer;
+  background: var(--bg-card);
+  color: var(--text);
+}
+
+.tool-result {
+  background: var(--bg-card);
+  padding: 10px;
+  border-radius: 8px;
+  border-left: 4px solid var(--primary);
+  margin-top: 6px;
+  border: 1px solid var(--border);
+  border-left-width: 4px;
+  border-left-color: var(--primary);
+}
+
+.tool-result .recommendation {
+  color: var(--text-light);
+  line-height: 1.5;
+  margin-bottom: 6px;
+  font-size: 0.72rem;
+}
+
+.result-details {
+  background: var(--bg);
+  padding: 8px;
+  border-radius: 6px;
+}
+
+.result-details p {
+  margin: 4px 0;
+  color: var(--text-light);
+  font-size: 0.72rem;
+}
+
+.result-details strong { color: var(--text); }
+
+@media (max-width: 768px) {
+  .debt-grid { grid-template-columns: 1fr; }
+  .strategy-selector { grid-template-columns: 1fr; }
+  .form-row { grid-template-columns: 1fr; }
+  .comparison-grid { grid-template-columns: 1fr; }
+  .plan-summary { grid-template-columns: 1fr; }
+}

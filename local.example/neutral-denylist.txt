@@ -1,0 +1,4 @@
+# Copy to local/neutral-denylist.txt and list the names that must never be committed:
+# your schools and course providers, services you subscribe to, your own name and handles.
+Example School
+Example Platform

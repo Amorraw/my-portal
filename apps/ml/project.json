@@ -1,0 +1,51 @@
+{
+  "name": "ml",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "application",
+  "tags": [
+    "platform:server",
+    "lang:python",
+    "scope:finance"
+  ],
+  "targets": {
+    "install": {
+      "executor": "nx:run-commands",
+      "options": {
+        "cwd": "apps/ml",
+        "command": "node ../../tools/dev/ml.mjs setup"
+      }
+    },
+    "test": {
+      "executor": "nx:run-commands",
+      "options": {
+        "cwd": "apps/ml",
+        "command": "node ../../tools/dev/ml.mjs test"
+      }
+    },
+    "dev": {
+      "executor": "nx:run-commands",
+      "options": {
+        "cwd": "apps/ml",
+        "command": "node ../../tools/dev/ml.mjs dev"
+      },
+      "continuous": true
+    },
+    "build": {
+      "executor": "nx:run-commands",
+      "options": {
+        "cwd": "apps/ml",
+        "command": "node ../../tools/dev/ml.mjs build"
+      },
+      "outputs": [
+        "{projectRoot}/dist"
+      ]
+    },
+    "lock": {
+      "executor": "nx:run-commands",
+      "options": {
+        "cwd": "apps/ml",
+        "command": "node ../../tools/dev/ml.mjs lock"
+      }
+    }
+  }
+}

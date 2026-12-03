@@ -1,0 +1,19 @@
+{
+  "name": "security",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "libs/security/src",
+  "tags": [
+    "type:security",
+    "platform:any"
+  ],
+  "targets": {
+    "typecheck": {
+      "executor": "nx:run-commands",
+      "options": {
+        "cwd": "libs/security",
+        "command": "tsc -p tsconfig.json"
+      }
+    }
+  }
+}

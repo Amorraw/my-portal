@@ -1,0 +1,16 @@
+[
+  {
+    "id": "sample-idea",
+    "title": "Weekly review page",
+    "space": "goals",
+    "need": "One place to review the week across spaces.",
+    "candidates": [
+      "Widgets already in My Portal"
+    ],
+    "usefulness": 4,
+    "effort": 2,
+    "data": "partial",
+    "privacy": "local",
+    "stage": "idea"
+  }
+]
