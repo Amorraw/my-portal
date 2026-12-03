@@ -465,9 +465,8 @@ def categorize(req: CategorizeReq):
     }
 
 
-# Entry point for the standalone packaged executable (PyInstaller) — not used
-# when run via `uvicorn main:app` (dev/Render), only when this file is
-# executed directly as the frozen desktop-app binary.
+# Entry point for `python main.py`. Dev, Render and the desktop app all start
+# the service with `python -m uvicorn main:app` instead.
 if __name__ == "__main__":
     import os
     import uvicorn

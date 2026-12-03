@@ -1,12 +1,12 @@
 #!/usr/bin/env node
 // Python for apps/ml, without touching the system Python.
-//   node tools/dev/ml.mjs setup | test | dev | build
+//   node tools/dev/ml.mjs setup | lock | test | dev | build
 // uv (repo copy in .tools/uv, or uv on PATH) provides Python 3.14 in .tools/python
 // and installs the exact versions in apps/ml/requirements.lock.
 // The environment itself is made with Python's own `venv` module: its launcher is
 // signed, while uv's launcher is not and some security software blocks it.
 import { execFileSync, spawnSync } from "node:child_process";
-import { existsSync } from "node:fs";
+import { cpSync, existsSync, realpathSync, rmSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -31,23 +31,35 @@ function run(cmd, args) {
 }
 
 function setup() {
-  run(uv, ["python", "install", "3.14"]);
+  run(uv, ["python", "install", "3.14", "--no-bin"]);
   const base = execFileSync(uv, ["python", "find", "3.14"], { env, encoding: "utf8" }).trim();
   if (!existsSync(venvPy)) run(base, ["-m", "venv", ".venv"]);
   run(uv, ["pip", "sync", "requirements.lock", "--python", venvPy]);
 }
 
+// A self-contained runtime for the desktop app: a copy of the signed Python 3.14
+// with the service's packages installed into it, plus main.py. No unsigned exe.
+//   dist/persfin-ml/python/python.exe -m uvicorn main:app  (run from dist/persfin-ml)
+function build() {
+  run(uv, ["python", "install", "3.14", "--no-bin"]);
+  const basePy = execFileSync(uv, ["python", "find", "3.14"], { env, encoding: "utf8" }).trim();
+  const out = path.join(ml, "dist", "persfin-ml");
+  rmSync(out, { recursive: true, force: true });
+  cpSync(realpathSync(path.dirname(basePy)), path.join(out, "python"), { recursive: true });
+  const py = path.join(out, "python", path.basename(basePy));
+  run(uv, ["pip", "install", "-r", "requirements.txt", "-c", "requirements.lock", "--python", py, "--break-system-packages", "--link-mode", "copy"]);
+  cpSync(path.join(ml, "main.py"), path.join(out, "main.py"));
+  console.log("ML runtime ready in " + path.relative(root, out));
+}
+
 const need = () => { if (!existsSync(venvPy)) setup(); };
 const cmd = process.argv[2];
 if (cmd === "setup") setup();
-else if (cmd === "lock") run(uv, ["pip", "compile", "requirements-dev.txt", "requirements-build.txt", "-o", "requirements.lock", "--python-version", "3.14"]);
+else if (cmd === "lock") run(uv, ["pip", "compile", "requirements-dev.txt", "-o", "requirements.lock", "--python-version", "3.14"]);
 else if (cmd === "test") { need(); run(venvPy, ["-m", "pytest", "-q"]); }
 else if (cmd === "dev") { need(); run(venvPy, ["-m", "uvicorn", "main:app", "--host", "127.0.0.1", "--port", "8000", "--reload"]); }
-else if (cmd === "build") {
-  need();
-  run(venvPy, ["-m", "PyInstaller", "--onedir", "--noconfirm", "--log-level", "WARN", "--name", "persfin-ml",
-    "--collect-all", "sklearn", "--collect-all", "statsmodels", "--collect-all", "scipy", "--collect-all", "pandas", "main.py"]);
-} else {
+else if (cmd === "build") build();
+else {
   console.log("usage: node tools/dev/ml.mjs setup | lock | test | dev | build");
   process.exit(cmd ? 1 : 0);
 }

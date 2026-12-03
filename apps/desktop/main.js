@@ -2,8 +2,8 @@
 //
 // Spawns the already-built Express server (server/dist/index.js) as a child
 // process using Electron's own bundled Node runtime (ELECTRON_RUN_AS_NODE —
-// no system Node.js install required), plus the PyInstaller-packaged ML
-// service as a second child process, then opens a window pointing at the
+// no system Node.js install required), plus the ML service on a bundled,
+// signed Python as a second child process, then opens a window pointing at the
 // server's local URL once it reports ready. Both children are configured to
 // use a persistent, bundled-binary embedded MongoDB (see server/src/db.ts's
 // DESKTOP_DB_PATH branch) instead of Atlas.
@@ -21,13 +21,14 @@ const SERVER_ENTRY = isPackaged
   ? path.join(resourcesPath, "server", "dist", "index.js")
   : path.join(__dirname, "..", "server", "dist", "index.js");
 
-// A PyInstaller --onedir build (an exe beside its _internal folder), not
-// --onefile: a one-file exe unpacks itself to %TEMP% on every launch, and
-// antivirus (seen with Trend Micro) can silently stop that, so the ML
-// service exited with code 0 before ever listening.
-const ML_EXE = isPackaged
-  ? path.join(resourcesPath, "ml", "persfin-ml.exe")
-  : path.join(__dirname, "..", "ml", "dist", "persfin-ml", "persfin-ml.exe");
+// The ML service runs on a bundled copy of the signed Python 3.14, built by
+// `node tools/dev/ml.mjs build` into apps/ml/dist/persfin-ml (python/ plus
+// main.py). A PyInstaller exe was used before; it is unsigned, and some
+// security software blocks unsigned programs outright.
+const ML_DIR = isPackaged
+  ? path.join(resourcesPath, "ml")
+  : path.join(__dirname, "..", "ml", "dist", "persfin-ml");
+const ML_PYTHON = path.join(ML_DIR, "python", process.platform === "win32" ? "python.exe" : "bin/python3");
 
 const MONGO_BINARY_DIR = isPackaged
   ? path.join(resourcesPath, "mongodb-binaries")
@@ -161,16 +162,17 @@ function waitForHttp(url, timeoutMs) {
 
 async function startMlService(secrets) {
   const mlPort = await findFreePort();
-  console.log(`[main] spawning ML exe: ${ML_EXE} on port ${mlPort}`);
-  mlProcess = spawn(ML_EXE, [], {
-    env: { ...process.env, PORT: String(mlPort), ML_API_KEY: secrets.ML_API_KEY },
+  console.log(`[main] spawning ML service: ${ML_PYTHON} on port ${mlPort}`);
+  mlProcess = spawn(ML_PYTHON, ["-m", "uvicorn", "main:app", "--host", "127.0.0.1", "--port", String(mlPort)], {
+    cwd: ML_DIR,
+    env: { ...process.env, PYTHONNOUSERSITE: "1", ML_API_KEY: secrets.ML_API_KEY },
     stdio: "pipe",
   });
   mlProcess.on("error", (err) => console.error(`[ml] spawn error:`, err));
   mlProcess.on("exit", (code, signal) => console.error(`[ml] exited (code=${code}, signal=${signal})`));
   mlProcess.stdout.on("data", (d) => console.log(`[ml] ${d}`.trim()));
   mlProcess.stderr.on("data", (d) => console.error(`[ml] ${d}`.trim()));
-  // Antivirus often subjects a newly installed, unsigned exe and its DLLs to
+  // Antivirus often subjects newly installed files and their DLLs to
   // real-time scanning on first launch, which can make individual connection
   // attempts take seconds rather than failing instantly, so a generous
   // timeout avoids a false failure.
