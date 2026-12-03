@@ -1,0 +1,19 @@
+{
+  "name": "data",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "libs/data/src",
+  "tags": [
+    "type:data",
+    "platform:any"
+  ],
+  "targets": {
+    "typecheck": {
+      "executor": "nx:run-commands",
+      "options": {
+        "cwd": "libs/data",
+        "command": "tsc -p tsconfig.json"
+      }
+    }
+  }
+}

@@ -26,6 +26,8 @@ const csp = (): Plugin => ({
 
 export default defineConfig({
   plugins: [react(), localDataPlugin(), csp()],
+  // "public" under `npm run dev:public`: the portal then labels itself as the sample-data preview.
+  define: { __PORTAL_PROFILE__: JSON.stringify(process.env.PORTAL_PROFILE || "personal") },
   resolve: {
     alias: {
       "@my-portal/core": path.resolve(__dirname, "../../libs/core/src/index.ts"),

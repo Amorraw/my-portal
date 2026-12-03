@@ -1,4 +1,4 @@
-// Reads and writes your local data files (see docs/local-data.md) through the dev/preview server.
+// Reads and writes your data files (see docs/local-data.md) through the dev/preview server.
 import { useCallback, useEffect, useState } from "react";
 import type { LocalFileName, LocalFiles } from "@my-portal/core";
 
@@ -24,7 +24,7 @@ export async function writeLocal<K extends LocalFileName>(name: K, data: LocalFi
   });
   if (!res.ok) {
     const body = await res.json().catch(() => ({}));
-    throw new Error(body.message || `Could not save local/${name}.json (HTTP ${res.status})`);
+    throw new Error(body.message || `Could not save ${name}.json (HTTP ${res.status})`);
   }
 }
 

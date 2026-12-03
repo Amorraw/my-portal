@@ -1,3 +1,4 @@
+import { connectorFromForm } from "../pages/SettingsPage";
 import { describe, expect, it } from "vitest";
 import { SPACES, ideaScore, upNext, type Idea, type Project } from "@my-portal/core";
 import { STARTER_IDEAS } from "../data/starterIdeas";
@@ -72,5 +73,20 @@ describe("ids", () => {
     expect(slug("Café Planner: v2!")).toBe("cafe-planner-v2");
     expect(uniqueId("Meal plan", new Set(["meal-plan", "meal-plan-2"]))).toBe("meal-plan-3");
     expect(slug("!!!")).toBe("item");
+  });
+});
+
+describe("source form", () => {
+  const form = (entries: [string, string][]) => { const f = new FormData(); for (const [k, v] of entries) f.append(k, v); return f; };
+  it("keeps only the fields that fit the kind", () => {
+    const c = connectorFromForm(form([["name", "My courses"], ["path", "D:\Courses"], ["url", "https://x.example"]]), "course-library", "my-courses");
+    expect(c).toEqual({ id: "my-courses", kind: "course-library", name: "My courses", path: "D:\Courses", spaces: expect.arrayContaining(["education"]) });
+  });
+  it("drops non-web links and keeps chosen spaces", () => {
+    const c = connectorFromForm(form([["name", "News"], ["feeds", "https://a.example/rss\njavascript:alert(1)\n"], ["spaces", "news"]]), "feeds", "news");
+    expect(c?.feeds).toEqual(["https://a.example/rss"]);
+    expect(c?.spaces).toEqual(["news"]);
+    expect(connectorFromForm(form([["name", "Site"], ["url", "javascript:alert(1)"]]), "links", "s")?.url).toBeUndefined();
+    expect(connectorFromForm(form([["name", "  "]]), "links", "s")).toBeNull();
   });
 });

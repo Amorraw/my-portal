@@ -34,7 +34,7 @@ my-portal/
 │   ├── ai/         the shared assistant
 │   └── feature-*/  home · wellbeing · education · careers · projects · finance · goals · lifestyle · news
 ├── docs/finance/   My_PersFin_App's README, user guide, devlog and video script
-├── local.example/  the shape of your local data (copy to local/, which git ignores)
+├── local.example/  sample data: what `npm run dev:public` shows, and the shape of your own data files
 └── tools/dev/      start scripts and portal-shell.cmd
 ```
 
@@ -65,13 +65,13 @@ npx nx graph                          # see how the projects connect
 
 - **My_PersFin_App** was merged with its full git history (`git log --follow apps/server/...` shows the original commits). Its four parts keep their positions relative to each other, so their links to each other still work; each keeps its own `package-lock.json` for now, and Nx runs their existing npm scripts.
 - **Course Library** is not changed. Education will read its program packs and media in place, from the folder set in your local data.
-- **Your local data** (settings, connectors, portfolio entries, ideas) stays in `local/`, which git ignores. The code only knows generic connector kinds such as "learning platform" or "course library folder", so no school, provider or personal names are committed. `npm run check:neutral` checks this. See [docs/local-data.md](docs/local-data.md).
+- **Your data** (settings, sources, portfolio entries, ideas) stays in a folder outside the repo, `MyPortalData` in your home folder by default, so it cannot be committed. The code only knows generic connector kinds such as "learning platform" or "course library folder", so no school, provider or personal names are committed. `npm run check:neutral` checks this. See [docs/local-data.md](docs/local-data.md).
 - **Data:** finance stays on MongoDB for now. Each space moves to encrypted local SQLite behind `@my-portal/data` interfaces when it is built, so screens do not change when storage does.
 
 ## Roadmap
 
 1. **Scaffold** (done): monorepo, finance app imported, spaces defined, builds and tests running from the new layout.
-2. **Shell** (done): `apps/portal` with the spaces sidebar, Home, global search, light and dark themes, Personal Finance under Lifestyle (widgets plus the full app) with widgets on Home, Goals, Education and Careers, and Projects as a portfolio, research board and "Up next" ranking. Local data stays in `local/`; the repo stays neutral.
+2. **Shell** (done): `apps/portal` with the spaces sidebar, Home, global search, light and dark themes, Personal Finance under Lifestyle (widgets plus the full app) with widgets on Home, Goals, Education and Careers, and Projects as a portfolio, research board and "Up next" ranking. Your data stays outside the repo; the repo stays neutral. Sources are edited in Sources & settings.
 3. **Education:** Course Library rebuilt as `feature-education`.
 4. **Goals, Careers, Wellbeing, Lifestyle, News & Entertainment:** data layer and encrypted SQLite.
 5. **Devices:** mobile, TV, Raspberry Pi, then cloud/SaaS (multi-user, sign-in, separate data per user).

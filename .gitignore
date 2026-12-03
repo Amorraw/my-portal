@@ -30,8 +30,7 @@ Thumbs.db
 
 # Personal financial data — never commit real bank statements or exports.
 # Use the app's demo profiles / synthetic files for testing instead.
-data/
-!apps/*/src/data/
+/data/
 *.csv
 *.ofx
 *.qfx
@@ -60,5 +59,7 @@ apps/ml/build/
 # Python environment for apps/ml (made by tools/dev/ml.mjs)
 .venv/
 
-# Your local data: settings, connectors, portfolio entries, ideas, the neutral-names list. Never committed.
+# Data never lives in the repo: yours is in MyPortalData in your home folder (docs/local-data.md).
+# These two are guards: an old local/ folder, and the sample copy that `npm run dev:public` makes.
 /local/
+/.public-preview/

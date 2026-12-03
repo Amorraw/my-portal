@@ -79,6 +79,11 @@ export function Shell() {
             <input id="portal-search" type="search" placeholder="Search spaces, projects, ideas…  ( / )"
               value={q} onChange={e => setQ(e.target.value)} aria-label="Search My Portal" />
           </form>
+          {__PORTAL_PROFILE__ === "public" && (
+            <span className="profile-badge" title="Started with npm run dev:public. Sample data only; changes are discarded on the next start.">
+              Public preview
+            </span>
+          )}
           <button className="icon-btn" onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
             aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"} title="Theme">
             {theme === "dark" ? <SunMedium size={18} /> : <Moon size={18} />}

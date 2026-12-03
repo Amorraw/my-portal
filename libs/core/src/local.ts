@@ -1,5 +1,6 @@
 // Your local data: the files My Portal keeps on this computer and never commits.
-// In development they live in <repo>/local (git-ignored); local.example/ shows their shape.
+// They live in your data folder outside the repo (MyPortalData in your home folder);
+// local.example/ shows their shape.
 // See docs/local-data.md.
 import type { Connector } from "./connectors";
 import type { Idea, Project } from "./projects";

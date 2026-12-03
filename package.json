@@ -8,7 +8,8 @@
   },
   "scripts": {
     "install:apps": "nx run-many -t install",
-    "dev": "nx run-many -t dev -p server web portal",
+    "dev": "node tools/dev/run-dev.mjs",
+    "dev:public": "node tools/dev/run-dev.mjs --public",
     "dev:finance": "nx run-many -t dev -p server web",
     "build": "nx run-many -t build",
     "test": "nx run-many -t test",

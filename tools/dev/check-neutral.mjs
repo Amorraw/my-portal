@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Keeps the repo neutral: no school, course-provider, service or personal names in committed files.
-// The words to look for are in local/neutral-denylist.txt (one per line, # for comments).
+// The words to look for are in neutral-denylist.txt in your data folder (one per line, # for comments),
+// MyPortalData in your home folder unless PORTAL_DATA_DIR says otherwise (tools/dev/data-dir.mjs).
 // That list is local because it contains the very names it guards against.
 //
 //   node tools/dev/check-neutral.mjs            files git tracks now
@@ -11,14 +12,13 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { personalDataDir, repoRoot as root } from "./data-dir.mjs";
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
-const listFile = path.join(root, "local", "neutral-denylist.txt");
+const listFile = path.join(personalDataDir(), "neutral-denylist.txt");
 const mode = process.argv[2] || "--tracked";
 
 if (!existsSync(listFile)) {
-  console.log("No local/neutral-denylist.txt: nothing to check. See docs/local-data.md.");
+  console.log(`No deny-list at ${listFile}: nothing to check. See docs/local-data.md.`);
   process.exit(0);
 }
 const terms = readFileSync(listFile, "utf8").split(/\r?\n/).map(s => s.trim()).filter(s => s && !s.startsWith("#"));
@@ -53,7 +53,8 @@ if (mode === "--history") {
   const files = (mode === "--staged" ? git("diff", "--cached", "--name-only", "--diff-filter=ACMR") : git("ls-files")).split(/\r?\n/).filter(f => f && !skip.test(f));
   for (const f of files) {
     const p = path.join(root, f);
-    if (path.relative(root, p).split(path.sep)[0] === "local") { hits.push(`${f}: files under local/ must not be committed`); continue; }
+    const top = path.relative(root, p).split(path.sep)[0];
+    if (top === "local" || top === ".public-preview") { hits.push(`${f}: files under ${top}/ must not be committed`); continue; }
     const m = f.match(re); if (m) hits.push(`${f}: file name contains "${m[1]}"`);
     let text;
     try { text = mode === "--staged" ? git("show", `:${f}`) : readFileSync(p, "utf8"); } catch { continue; }

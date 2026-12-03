@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { useSearchParams } from "react-router-dom";
 import { ChevronLeft, ChevronRight, ExternalLink, FolderOpen, GitBranch, Pencil, Plus, Rocket, Trash2 } from "lucide-react";
 import {
@@ -6,6 +6,9 @@ import {
   type Idea, type IdeaStage, type Project, type ProjectStatus, type SpaceId,
 } from "@my-portal/core";
 import { usePortalData } from "../lib/data";
+import { Modal, SpaceChecks, commas, httpUrl, lines, opt, uniqueId, useSaver } from "../components/Form";
+
+export { slug, uniqueId } from "../components/Form";
 
 type Tab = "portfolio" | "research" | "next";
 const TABS: { id: Tab; label: string }[] = [
@@ -14,13 +17,6 @@ const TABS: { id: Tab; label: string }[] = [
 const STATUSES: ProjectStatus[] = ["building", "live", "paused", "idea", "archived"];
 const STAGE_LABEL: Record<IdeaStage, string> = { idea: "Idea", researching: "Researching", planned: "Planned", building: "Building", done: "Done" };
 
-export const slug = (s: string) =>
-  s.toLowerCase().normalize("NFKD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 48) || "item";
-export function uniqueId(base: string, taken: Set<string>): string {
-  let id = slug(base), n = 2;
-  while (taken.has(id)) id = `${slug(base)}-${n++}`;
-  return id;
-}
 
 export function ProjectsPage() {
   const [params, setParams] = useSearchParams();
@@ -48,14 +44,6 @@ export function ProjectsPage() {
 
 /* ── Saving ─────────────────────────────────────────────────────────────── */
 
-function useSaver() {
-  const [error, setError] = useState<string>();
-  const run = async (fn: () => Promise<void>) => {
-    setError(undefined);
-    try { await fn(); } catch (e) { setError((e as Error).message); }
-  };
-  return { error, run };
-}
 
 /* ── Portfolio ──────────────────────────────────────────────────────────── */
 
@@ -92,7 +80,7 @@ function Portfolio({ focus }: { focus: string | null }) {
         <button className="btn" onClick={() => setEditing("new")}><Plus size={16} /> Add project</button>
       </div>
       {error && <p className="error" role="alert">{error}</p>}
-      {projects.state === "missing" && <p className="muted note">No portfolio yet. Add a project, or copy <code>local.example/</code> to <code>local/</code>.</p>}
+      {projects.state === "missing" && <p className="muted note">No portfolio yet. Add your first project.</p>}
       <div className="grid projects">
         {list.map(p => (
           <article key={p.id} className={"card project-card" + (open === p.id ? " open" : "")}>
@@ -183,7 +171,7 @@ function Research({ focus, spaceFilter }: { focus: string | null; spaceFilter: s
         </label>
         <button className="btn" onClick={() => setEditing("new")}><Plus size={16} /> Add idea</button>
       </div>
-      {ideas.state === "missing" && <p className="muted note">These are starter ideas. Your first change saves the board to <code>local/ideas.json</code>.</p>}
+      {ideas.state === "missing" && <p className="muted note">These are starter ideas. Your first change saves the board to your data folder.</p>}
       {error && <p className="error" role="alert">{error}</p>}
       <div className="board">
         {IDEA_STAGES.map(stage => {
@@ -261,35 +249,6 @@ function UpNext() {
 
 /* ── Forms ──────────────────────────────────────────────────────────────── */
 
-function Modal({ title, onCancel, onSubmit, children }: { title: string; onCancel: () => void; onSubmit: (e: FormEvent<HTMLFormElement>) => void; children: ReactNode }) {
-  const ref = useRef<HTMLDialogElement>(null);
-  useEffect(() => { const d = ref.current; if (d && !d.open) d.showModal(); }, []);
-  return (
-    <dialog ref={ref} className="dialog" onCancel={e => { e.preventDefault(); onCancel(); }}>
-      <form method="dialog" onSubmit={e => { e.preventDefault(); onSubmit(e); }}>
-        <h2>{title}</h2>
-        <div className="form-grid">{children}</div>
-        <footer className="toolbar end">
-          <button type="button" className="btn ghost" onClick={onCancel}>Cancel</button>
-          <button type="submit" className="btn">Save</button>
-        </footer>
-      </form>
-    </dialog>
-  );
-}
-
-const lines = (s: FormDataEntryValue | null) => String(s || "").split(/\r?\n/).map(x => x.trim()).filter(Boolean);
-const commas = (s: FormDataEntryValue | null) => String(s || "").split(",").map(x => x.trim()).filter(Boolean);
-const opt = (s: FormDataEntryValue | null) => String(s || "").trim() || undefined;
-const httpUrl = (s: FormDataEntryValue | null) => { const v = opt(s); return v && /^https?:\/\//i.test(v) ? v : undefined; };
-
-function SpaceChecks({ selected }: { selected: SpaceId[] }) {
-  return (
-    <fieldset className="span2 checks"><legend>Spaces it serves</legend>
-      {SPACES.map(s => <label key={s.id}><input type="checkbox" name="spaces" value={s.id} defaultChecked={selected.includes(s.id)} /> {s.title}</label>)}
-    </fieldset>
-  );
-}
 
 function ProjectForm({ initial, taken, onCancel, onSave }: { initial?: Project; taken: Set<string>; onCancel: () => void; onSave: (p: Project) => void }) {
   const submit = (e: FormEvent<HTMLFormElement>) => {

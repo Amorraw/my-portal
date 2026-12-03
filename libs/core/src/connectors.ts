@@ -37,7 +37,7 @@ export const CONNECTOR_TYPES: Record<ConnectorKind, ConnectorType> = {
   "links":             { kind: "links", label: "Links", description: "Links you save, with your notes.", ownAccount: false, contentStaysWithProvider: true },
 };
 
-/** A source you added, kept in your local data (local/portal.json). */
+/** A source you added, kept in portal.json in your data folder. */
 export interface Connector {
   id: string;
   kind: ConnectorKind;

@@ -2,9 +2,11 @@
 //   GET /local/<name>.json   read  (204 when the file does not exist yet)
 //   PUT /local/<name>.json   write (JSON body, up to 2 MB)
 // Only the names in LOCAL_FILE_NAMES, only from this machine, only same-origin writes.
-// The files stay in <repo>/local (git-ignored), or PORTAL_LOCAL_DIR.
+// The files live in your data folder: PORTAL_DATA_DIR, set by tools/dev/run-dev.mjs
+// (MyPortalData in your home folder, or the sample copy for `npm run dev:public`).
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import type { IncomingMessage, ServerResponse } from "node:http";
+import os from "node:os";
 import path from "node:path";
 import type { Connect, Plugin } from "vite";
 import { LOCAL_FILE_NAMES } from "../../libs/core/src/local";
@@ -12,7 +14,7 @@ import { LOCAL_FILE_NAMES } from "../../libs/core/src/local";
 const MAX = 2 * 1024 * 1024;
 
 export function localDataDir(): string {
-  return path.resolve(process.env.PORTAL_LOCAL_DIR || path.join(__dirname, "..", "..", "local"));
+  return path.resolve(process.env.PORTAL_DATA_DIR || path.join(os.homedir(), "MyPortalData"));
 }
 
 function isLoopback(req: IncomingMessage): boolean {
@@ -41,7 +43,7 @@ export function localDataMiddleware(dir = localDataDir()): Connect.NextHandleFun
       // 204, not 404: a file you have not created yet is normal, not an error.
       if (!existsSync(file)) { res.statusCode = 204; res.setHeader("Cache-Control", "no-store"); return res.end(); }
       try { return send(res, 200, JSON.parse(readFileSync(file, "utf8"))); }
-      catch { return send(res, 500, { message: `local/${name}.json is not valid JSON.` }); }
+      catch { return send(res, 500, { message: `${name}.json in your data folder is not valid JSON.` }); }
     }
 
     if (req.method === "PUT") {
