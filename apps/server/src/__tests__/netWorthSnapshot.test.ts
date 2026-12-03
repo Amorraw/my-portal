@@ -6,7 +6,7 @@
 // threw a Mongoose ValidationError that the global error handler turned into
 // an opaque "Something went wrong on our side" 500 — see
 // server/src/models/NetWorthSnapshot.ts and server/src/routes/netWorth.ts.
-import { MongoMemoryServer } from "mongodb-memory-server";
+import { startTestDb, type TestDb } from "./helpers/testDb";
 import mongoose from "mongoose";
 import { Account } from "../models/Account";
 import { Debt } from "../models/Debt";
@@ -16,12 +16,11 @@ import { calcNetWorth } from "../routes/netWorth";
 jest.setTimeout(120000);
 
 describe("NetWorthSnapshot with a negative totalAssets", () => {
-  let mongo: MongoMemoryServer;
+  let mongo: TestDb;
   const userId = new mongoose.Types.ObjectId();
 
   beforeAll(async () => {
-    mongo = await MongoMemoryServer.create();
-    await mongoose.connect(mongo.getUri());
+    mongo = await startTestDb();
   });
 
   afterAll(async () => {

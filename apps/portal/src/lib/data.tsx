@@ -29,5 +29,5 @@ export function usePortalData(): PortalData {
 /** Where the full finance app is served; the Lifestyle page embeds it. */
 export function useFinanceAppUrl(): string {
   const { portal } = usePortalData();
-  return portal.data.finance?.appUrl || "http://localhost:5173";
+  return portal.data.finance?.appUrl || __FINANCE_APP_URL__;
 }

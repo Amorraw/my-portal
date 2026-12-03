@@ -8,11 +8,13 @@ import './Login.css';
 // Renders login or registration form depending on isLogin toggle state
 export default function Login() {
   const navigate = useNavigate();
-  const { login, register } = useAuth();
+  const { login, register, signUpEnabled } = useAuth();
   // The public site's "Sign up" links open straight into the register form
   // via ?mode=register, rather than making a visitor click "Register" twice.
   const [searchParams] = useSearchParams();
-  const [isLogin, setIsLogin] = useState(searchParams.get("mode") !== "register");
+  const [wantsRegister, setIsLogin] = useState(searchParams.get("mode") !== "register");
+  // Where sign-up is off (the local demo), only the login form is offered.
+  const isLogin = wantsRegister || !signUpEnabled;
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [firstName, setFirstName] = useState("");
@@ -127,12 +129,14 @@ export default function Login() {
           </button>
         </p>
 
-        <p>
-          {isLogin ? "Don't have an account? " : "Already have an account? "}
-          <button className="link-button" onClick={() => setIsLogin(!isLogin)}>
-            {isLogin ? "Register" : "Login"}
-          </button>
-        </p>
+        {signUpEnabled && (
+          <p>
+            {isLogin ? "Don't have an account? " : "Already have an account? "}
+            <button className="link-button" onClick={() => setIsLogin(!isLogin)}>
+              {isLogin ? "Register" : "Login"}
+            </button>
+          </p>
+        )}
       </div>
     </div>
   );

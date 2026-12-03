@@ -12,6 +12,7 @@ import { hashToken } from "../utils/crypto";
 import { requireLogin } from "../middleware/requireLogin";
 import { REUSE_MESSAGE, validateNewPassword, isReusedPassword, nextHistory } from "../utils/passwordPolicy";
 import { isDemoAccount } from "../utils/lockout";
+import { ensureLocalDemoUser, isLocalDemo, isLoopback } from "../utils/localDemo";
 import { cleanText, toClientUser, validateFirstName, validateLastName, validateProvince } from "../utils/profile";
 
 const router = Router();
@@ -52,8 +53,34 @@ const changePasswordLimiter = rateLimit({
   message: { message: "Too many attempts. Please try again later." },
 });
 
+// GET /config — what the sign-in screens should offer. Public.
+//   localDemo: this is the local demo (signed in automatically, demo data only)
+//   signUp:    whether new accounts can be created
+router.get("/config", (_req, res) => {
+  const localDemo = isLocalDemo();
+  res.json({ localDemo, signUp: !localDemo });
+});
+
+// POST /local-session — local demo only: sign this computer into the demo account.
+// Every part of My Portal (the portal, its spaces, the finance app) then shares
+// this one session cookie.
+router.post("/local-session", async (req, res, next) => {
+  if (!isLocalDemo()) return res.status(404).json({ message: "Not found" });
+  if (!isLoopback(req)) return res.status(403).json({ message: "The local demo only signs in this computer." });
+  try {
+    const user = await ensureLocalDemoUser();
+    req.login(user, (err) => {
+      if (err) return next(err);
+      res.json({ user: toClientUser(user) });
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
 // POST /register — create a new user account and auto-login
 router.post("/register", authLimiter, async (req, res, next) => {
+  if (isLocalDemo()) return res.status(403).json({ message: "Sign-up is off in the local demo: it runs on demo data only." });
   try {
     const { email, password, firstName, lastName } = req.body;
     if (typeof email !== "string" || typeof password !== "string") {

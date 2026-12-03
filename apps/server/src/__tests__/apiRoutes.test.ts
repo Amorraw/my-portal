@@ -7,21 +7,20 @@
 import express from "express";
 import mongoose from "mongoose";
 import request from "supertest";
-import { MongoMemoryServer } from "mongodb-memory-server";
+import { startTestDb, type TestDb } from "./helpers/testDb";
 import accountRoutes from "../routes/accounts";
 import transactionRoutes from "../routes/transactions";
 import { Account } from "../models/Account";
 import { Transaction } from "../models/Transaction";
 
-let mongod: MongoMemoryServer;
+let mongod: TestDb;
 let app: express.Express;
 
 const userA = new mongoose.Types.ObjectId().toString();
 const userB = new mongoose.Types.ObjectId().toString();
 
 beforeAll(async () => {
-  mongod = await MongoMemoryServer.create();
-  await mongoose.connect(mongod.getUri());
+  mongod = await startTestDb();
 
   app = express();
   app.use(express.json());

@@ -1,7 +1,8 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { NavLink, Outlet, useLocation, useNavigate, useSearchParams } from "react-router-dom";
-import { Moon, Search, Settings, SunMedium, Wallet } from "lucide-react";
+import { LogOut, Moon, Search, Settings, SunMedium, Wallet } from "lucide-react";
 import { SPACES } from "@my-portal/core";
+import { displayName, useAuth } from "../lib/auth";
 import { spacePath } from "../lib/search";
 import { SpaceIcon } from "./Icon";
 
@@ -16,6 +17,7 @@ export function Shell() {
   const loc = useLocation();
   const [q, setQ] = useState(loc.pathname === "/search" ? params.get("q") || "" : "");
   const navigate = useNavigate();
+  const { state: auth, signOut } = useAuth();
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
@@ -83,6 +85,18 @@ export function Shell() {
             <span className="profile-badge" title="Started with npm run dev:public. Sample data only; changes are discarded on the next start.">
               Public preview
             </span>
+          )}
+          {auth.status === "signed-in" && auth.config.localDemo && (
+            <span className="account-chip" title="Local demo: signed in automatically, generated demo data only">Demo account</span>
+          )}
+          {auth.status === "signed-in" && !auth.config.localDemo && (
+            <>
+              <span className="account-chip" title={auth.user.email}>{displayName(auth.user)}</span>
+              <button className="icon-btn" onClick={() => void signOut()} aria-label="Sign out" title="Sign out"><LogOut size={18} /></button>
+            </>
+          )}
+          {auth.status === "offline" && (
+            <span className="account-chip muted" title="Start it with npm run dev">Account service offline</span>
           )}
           <button className="icon-btn" onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
             aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"} title="Theme">

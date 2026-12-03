@@ -8,7 +8,7 @@ import express from "express";
 import session from "express-session";
 import mongoose from "mongoose";
 import request from "supertest";
-import { MongoMemoryServer } from "mongodb-memory-server";
+import { startTestDb, type TestDb } from "./helpers/testDb";
 import passport from "passport";
 import "../passport";
 import authRoutes from "../routes/auth";
@@ -53,13 +53,12 @@ jest.mock("../assistant/client", () => ({
   getAssistantClient: () => ({ beta: { messages: { stream: (p: any) => fakeStream(p) } } }),
 }));
 
-let mongod: MongoMemoryServer;
+let mongod: TestDb;
 let app: express.Express;
 jest.setTimeout(30000);
 
 beforeAll(async () => {
-  mongod = await MongoMemoryServer.create();
-  await mongoose.connect(mongod.getUri());
+  mongod = await startTestDb();
   app = express();
   app.use(express.json());
   app.use(session({ secret: "test-secret", resave: false, saveUninitialized: false }));

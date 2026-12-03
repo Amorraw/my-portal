@@ -125,6 +125,34 @@ async function restoreFromSnapshot(userId: mongoose.Types.ObjectId): Promise<boo
   return true;
 }
 
+/**
+ * Replaces a user's data with generated demo profile `profileIndex` (1–10)
+ * covering `years` of history, and saves the snapshot Reset returns to.
+ * Used by POST /activate and by the local demo account (utils/localDemo.ts).
+ */
+export async function activateDemoProfile(userId: mongoose.Types.ObjectId, profileIndex: number, years: number) {
+  const { seedDataForUser, PROFILES } = await import("../scripts/seedDemoUsers");
+  const profile = (PROFILES as any[])[profileIndex - 1];
+
+  await clearUserData(userId);
+  await seedDataForUser(userId, profile, { years: years as 1 | 3 | 5 | 7 });
+
+  // The seeder writes accounts with balance: 0 and relies on GET /api/accounts
+  // to repair them. Net worth and the financial snapshot read that cached
+  // field directly, so without this the API would answer requests with
+  // account assets missing until the user happened to load the Accounts page.
+  // Do it BEFORE the snapshot so Reset restores correct balances too.
+  await recalculateAllAccountBalances(userId.toString());
+
+  await takeSnapshot(userId, profileIndex);
+
+  // Reset the stale tier so the alert engine's next check doesn't compare
+  // this fresh profile's standing against the previous profile's — that
+  // would read as a false "your finances got worse" alert.
+  await User.findByIdAndUpdate(userId, { demoProfileIndex: profileIndex, demoHistoryYears: years, lastFinancialHealthTier: null });
+  return profile;
+}
+
 // ── POST /api/demo/activate ───────────────────────────────────────────────────
 // Body: { profileIndex: number (1–10), years?: 1|3|5|7 }
 // Loads a financial profile template for the current user and saves a snapshot.
@@ -138,25 +166,7 @@ router.post("/activate", async (req: Request, res: Response) => {
   const years = parseYears(req.body);
 
   try {
-    const { seedDataForUser, PROFILES } = await import("../scripts/seedDemoUsers");
-    const profile = (PROFILES as any[])[profileIndex - 1];
-
-    await clearUserData(userId);
-    await seedDataForUser(userId, profile, { years: years as 1 | 3 | 5 | 7 });
-
-    // The seeder writes accounts with balance: 0 and relies on GET /api/accounts
-    // to repair them. Net worth and the financial snapshot read that cached
-    // field directly, so without this the API would answer requests with
-    // account assets missing until the user happened to load the Accounts page.
-    // Do it BEFORE the snapshot so Reset restores correct balances too.
-    await recalculateAllAccountBalances(userId.toString());
-
-    await takeSnapshot(userId, profileIndex);
-
-    // Reset the stale tier so the alert engine's next check doesn't compare
-    // this fresh profile's standing against the previous profile's — that
-    // would read as a false "your finances got worse" alert.
-    await User.findByIdAndUpdate(userId, { demoProfileIndex: profileIndex, demoHistoryYears: years, lastFinancialHealthTier: null });
+    const profile = await activateDemoProfile(userId, profileIndex, years);
     return res.json({ ok: true, message: `Profile "${profile.firstName}'s" data loaded (${years} year${years === 1 ? "" : "s"} of history). Reload to see it.`, profileIndex, years });
   } catch (err: any) {
     console.error("Demo activate error:", err);

@@ -4,6 +4,7 @@
  */
 
 import mongoose from "mongoose";
+import { connectToDatabase } from "../db";
 import * as dotenv from "dotenv";
 import * as path from "path";
 
@@ -25,7 +26,7 @@ const DEMO_EMAILS = [
 ];
 
 async function main() {
-  await mongoose.connect(process.env.MONGO_URI || "mongodb://localhost:27017/persfin");
+  await connectToDatabase();
   console.log("Connected\n");
 
   for (const email of DEMO_EMAILS) {

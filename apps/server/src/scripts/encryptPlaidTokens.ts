@@ -6,6 +6,7 @@
  */
 
 import mongoose from "mongoose";
+import { connectToDatabase } from "../db";
 import * as dotenv from "dotenv";
 import * as path from "path";
 
@@ -15,7 +16,7 @@ import { BankConnection } from "../models/BankConnection";
 import { encrypt, isEncrypted } from "../utils/crypto";
 
 async function main() {
-  await mongoose.connect(process.env.MONGO_URI || "mongodb://localhost:27017/persfin");
+  await connectToDatabase();
   console.log("Connected\n");
 
   const connections = await BankConnection.find({});

@@ -4,9 +4,10 @@
 // process using Electron's own bundled Node runtime (ELECTRON_RUN_AS_NODE —
 // no system Node.js install required), plus the ML service on a bundled,
 // signed Python as a second child process, then opens a window pointing at the
-// server's local URL once it reports ready. Both children are configured to
-// use a persistent, bundled-binary embedded MongoDB (see server/src/db.ts's
-// DESKTOP_DB_PATH branch) instead of Atlas.
+// server's local URL once it reports ready. The server keeps its data in one
+// SQLite file in the user-data folder (DESKTOP_DB_PATH, see server/src/db.ts),
+// using the node:sqlite module built into Electron's Node: no database server
+// to bundle or start.
 const { app, BrowserWindow, dialog, ipcMain, net: electronNet } = require("electron");
 const { spawn } = require("child_process");
 const path = require("path");
@@ -30,12 +31,8 @@ const ML_DIR = isPackaged
   : path.join(__dirname, "..", "ml", "dist", "persfin-ml");
 const ML_PYTHON = path.join(ML_DIR, "python", process.platform === "win32" ? "python.exe" : "bin/python3");
 
-const MONGO_BINARY_DIR = isPackaged
-  ? path.join(resourcesPath, "mongodb-binaries")
-  : path.join(__dirname, "resources", "mongodb-binaries");
-
 const userDataDir = app.getPath("userData");
-const dbPath = path.join(userDataDir, "data", "db");
+const dbPath = path.join(userDataDir, "data", "finance.db");
 const secretsPath = path.join(userDataDir, "secrets.json");
 // Non-secret launch settings (kept out of secrets.json, whose contents are all
 // passed to the server as environment variables).
@@ -44,12 +41,6 @@ const settingsPath = path.join(userDataDir, "desktop-settings.json");
 let serverProcess = null;
 let mlProcess = null;
 let mainWindow = null;
-
-function findMongoBinary() {
-  const files = fs.readdirSync(MONGO_BINARY_DIR).filter((f) => f.startsWith("mongod"));
-  if (files.length === 0) throw new Error(`No bundled mongod binary found in ${MONGO_BINARY_DIR}`);
-  return path.join(MONGO_BINARY_DIR, files[0]);
-}
 
 // Every secret the server (and ML service) needs in production mode. The
 // server refuses to start without SESSION_SECRET, ENCRYPTION_KEY and
@@ -181,9 +172,8 @@ async function startMlService(secrets) {
 }
 
 async function startServer(mlPort, secrets) {
-  fs.mkdirSync(dbPath, { recursive: true });
+  fs.mkdirSync(path.dirname(dbPath), { recursive: true });
   const appPort = await pickAppPort();
-  const mongoBinary = findMongoBinary();
 
   serverProcess = spawn(
     process.execPath,
@@ -196,7 +186,6 @@ async function startServer(mlPort, secrets) {
         NODE_ENV: "production",
         PORT: String(appPort),
         DESKTOP_DB_PATH: dbPath,
-        MONGOMS_SYSTEM_BINARY: mongoBinary,
         ML_SERVICE_URL: `http://127.0.0.1:${mlPort}`,
         APP_URL: `http://127.0.0.1:${appPort}`,
         ...secrets,

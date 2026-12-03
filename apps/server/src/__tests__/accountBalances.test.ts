@@ -1,4 +1,4 @@
-import { MongoMemoryServer } from "mongodb-memory-server";
+import { startTestDb, type TestDb } from "./helpers/testDb";
 import mongoose from "mongoose";
 import {
   getBalanceDelta,
@@ -43,12 +43,11 @@ describe("getBalanceDelta", () => {
 // ── Derivation and persistence (against a real database) ──────────────────────
 
 describe("account balance derivation", () => {
-  let mongo: MongoMemoryServer;
+  let mongo: TestDb;
   const userId = new mongoose.Types.ObjectId();
 
   beforeAll(async () => {
-    mongo = await MongoMemoryServer.create();
-    await mongoose.connect(mongo.getUri());
+    mongo = await startTestDb();
   });
 
   afterAll(async () => {
@@ -177,12 +176,11 @@ describe("account balance derivation", () => {
 // account assets.
 
 describe("regression: net worth right after seeding", () => {
-  let mongo: MongoMemoryServer;
+  let mongo: TestDb;
   const userId = new mongoose.Types.ObjectId();
 
   beforeAll(async () => {
-    mongo = await MongoMemoryServer.create();
-    await mongoose.connect(mongo.getUri());
+    mongo = await startTestDb();
   });
 
   afterAll(async () => {

@@ -33,7 +33,7 @@ export function FinancePage() {
           // Its own origin: scripts and its session work, but it cannot reach into the portal.
           sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-downloads"
           referrerPolicy="same-origin" />
-        <p className="muted small">If this stays blank, start the finance app with <code>npm run dev:finance</code> (API on :3000, app on :5173).</p>
+        <p className="muted small">If this stays blank, start everything with <code>npm run dev</code>, or only the finance pair with <code>npm run dev:finance</code>.</p>
       </section>
     </div>
   );

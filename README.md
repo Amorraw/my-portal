@@ -59,14 +59,18 @@ npx nx graph                          # see how the projects connect
 
 **Python (the finance ML service)** uses [uv](https://docs.astral.sh/uv/), also kept inside the repo: download the Windows x64 zip from uv's GitHub releases, check it against its `.sha256` file, and unzip it to `.tools\uv`. Then `npx nx run ml:install` puts a private Python 3.14 in `.tools\python`, makes `apps/ml/.venv`, and installs the exact versions in `apps/ml/requirements.lock`. `ml:test`, `ml:dev` and `ml:build` use that environment, and `ml:lock` refreshes the lock file after `requirements*.txt` change. The system Python is not used. The environment is created with Python's own `venv` module because its launcher is signed: some security software blocks unsigned programs, including uv's launcher. For the same reason `ml:build` does not make an exe: it copies the signed Python into `apps/ml/dist/persfin-ml` with the service's packages, and the desktop app starts the service with it.
 
-**Run it:** `npm run dev` starts the finance API (:3000), the finance app (:5173) and the portal (**http://localhost:5174**). Sign in once, in the portal's Personal Finance page or the finance app: both use the same session. `npm run dev:finance` starts only the finance pair. Without `MONGO_URI` the server uses an in-memory database, so a demo account disappears when it stops. See `docs/finance/README.md` for environment variables, MongoDB and the ML service.
+**Run it:** open a terminal with `toolsdevportal-shell.cmd` (it puts the repo's Node 24 first) and run `npm run dev`. That starts the finance API (:3000), the finance app (:5173) and the portal (**http://localhost:5174**) on your data folder. `npm run dev:public` runs the same code on sample data, as a new user of the published version sees it. Set `PORTAL_PORT`, `FINANCE_WEB_PORT` or `FINANCE_API_PORT` first to use other ports.
+
+**Signing in:** there is one sign-in for all of My Portal. On your computer the finance API runs as a **local demo**: the portal signs you in to a demo account by itself, the account is filled with a generated demo profile, and sign-up is switched off. The portal, every space and the finance app share that one session. The hosted version shows a sign-in and sign-up page instead, once, for everything.
+
+**Finance data:** SQLite locally (`finance.db` in your data folder) and in the desktop app, using the `node:sqlite` module built into Node, so there is no database server to install. The hosted web version uses MongoDB: set `MONGO_URI`. The same models and routes run on both (`apps/server/src/sqlite` plugs in below Mongoose), and the server tests run on both: `npm test` (SQLite) and `npm run test:mongo` in `apps/server`. See `docs/finance/README.md` for environment variables and the ML service.
 
 ## How the pieces are combined
 
 - **My_PersFin_App** was merged with its full git history (`git log --follow apps/server/...` shows the original commits). Its four parts keep their positions relative to each other, so their links to each other still work; each keeps its own `package-lock.json` for now, and Nx runs their existing npm scripts.
 - **Course Library** is not changed. Education will read its program packs and media in place, from the folder set in your local data.
 - **Your data** (settings, sources, portfolio entries, ideas) stays in a folder outside the repo, `MyPortalData` in your home folder by default, so it cannot be committed. The code only knows generic connector kinds such as "learning platform" or "course library folder", so no school, provider or personal names are committed. `npm run check:neutral` checks this. See [docs/local-data.md](docs/local-data.md).
-- **Data:** finance stays on MongoDB for now. Each space moves to encrypted local SQLite behind `@my-portal/data` interfaces when it is built, so screens do not change when storage does.
+- **Data:** finance runs on SQLite locally and in the desktop app, and on MongoDB for the hosted version. Each new space gets encrypted local SQLite behind `@my-portal/data` interfaces when it is built, so screens do not change when storage does.
 
 ## Roadmap
 

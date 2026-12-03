@@ -10,7 +10,7 @@
     "install:apps": "nx run-many -t install",
     "dev": "node tools/dev/run-dev.mjs",
     "dev:public": "node tools/dev/run-dev.mjs --public",
-    "dev:finance": "nx run-many -t dev -p server web",
+    "dev:finance": "node tools/dev/run-dev.mjs --finance",
     "build": "nx run-many -t build",
     "test": "nx run-many -t test",
     "typecheck": "nx run-many -t typecheck",

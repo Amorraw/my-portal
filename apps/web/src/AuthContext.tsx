@@ -7,6 +7,10 @@ import type { User } from "./types";
 interface AuthContextType {
   user: User | null;
   loading: boolean;
+  /** The local demo (`npm run dev`): signed in automatically, demo data only. */
+  localDemo: boolean;
+  /** Whether new accounts can be created (off in the local demo). */
+  signUpEnabled: boolean;
   login: (email: string, password: string) => Promise<void>;
   register: (email: string, password: string, firstName?: string, lastName?: string) => Promise<void>;
   logout: () => Promise<void>;
@@ -19,12 +23,16 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
+  const [config, setConfig] = useState({ localDemo: false, signUp: true });
 
   useEffect(() => {
     checkAuth();
   }, []);
 
   const checkAuth = async () => {
+    // What this server offers. An older server without /auth/config is a normal one.
+    const cfg = await api("/auth/config").catch(() => ({ localDemo: false, signUp: true }));
+    setConfig(cfg);
     try {
       const data = await api("/auth/me");
       setUser(data.user);
@@ -34,6 +42,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         console.error("Auth check error:", err);
       }
       setUser(null);
+      // The local demo signs this computer in by itself. The session is shared
+      // with My Portal, so signing in once covers every part of it.
+      if (err.status === 401 && cfg.localDemo) {
+        try { setUser((await api("/auth/local-session", { method: "POST" })).user); }
+        catch (e) { console.error("Local demo sign-in failed:", e); }
+      }
     } finally {
       setLoading(false);
     }
@@ -71,7 +85,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, register, logout, updateProfile }}>
+    <AuthContext.Provider value={{ user, loading, localDemo: config.localDemo, signUpEnabled: config.signUp, login, register, logout, updateProfile }}>
       {children}
     </AuthContext.Provider>
   );

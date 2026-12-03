@@ -11,6 +11,7 @@
  */
 
 import mongoose from "mongoose";
+import { connectToDatabase } from "../db";
 import bcrypt from "bcryptjs";
 import * as dotenv from "dotenv";
 import * as path from "path";
@@ -32,7 +33,7 @@ async function main() {
 
   const email = normalizeEmail(rawEmail);
 
-  await mongoose.connect(process.env.MONGO_URI || "mongodb://localhost:27017/persfin");
+  await connectToDatabase();
   console.log("Connected\n");
 
   const existing = await User.findOne({ email });

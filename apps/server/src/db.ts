@@ -1,156 +1,55 @@
+import { mkdirSync } from "node:fs";
+import os from "node:os";
+import path from "node:path";
 import mongoose from "mongoose";
-
-let memoryServer: any;
-
-// The embedded Mongo runs as a one-member replica set rather than a standalone
-// server: multi-document transactions (utils/ledger.ts) only work on a replica
-// set, and Atlas already is one. Same name every launch so an existing desktop
-// data directory keeps its configuration.
-const EMBEDDED_REPL_SET = "persfin";
+import { connectSqlite } from "./sqlite/driver";
 
 /**
- * Starts the embedded mongod as a single-member replica set and waits until
- * it accepts writes. Returns a direct-connection URI to it.
+ * Which database the server uses.
  *
- * mongodb-memory-server's own MongoMemoryReplSet can't be used for the
- * persistent desktop database: on a restart it re-applies the stored replica
- * set config, whose member address carries the PREVIOUS launch's random port,
- * so the node never becomes primary. Here the member address is rewritten to
- * this launch's port whenever it differs. A data directory created by an
- * older, standalone build is initiated on first start, keeping its data.
+ * - **SQLite** (a single file, Node's built-in node:sqlite) for local
+ *   development and the desktop app. The default whenever MONGO_URI is unset.
+ *   The file is DESKTOP_DB_PATH (set by the Electron shell), else
+ *   FINANCE_DB_PATH (set by `npm run dev`), else finance.db in the portal's
+ *   data folder (PORTAL_DATA_DIR, or MyPortalData in your home folder).
+ * - **MongoDB** for the hosted web version: MONGO_URI is set (Render, Atlas).
+ *
+ * DB_KIND=sqlite|mongo overrides the choice. A production server that is not
+ * the desktop app must say which it wants, so a missing MONGO_URI on the host
+ * fails the deploy loudly instead of quietly writing to a local file.
  */
-export async function startEmbeddedMongo(
-    opts: { dbPath?: string; launchTimeout?: number; args?: string[] } = {},
-): Promise<{ uri: string; server: any }> {
-    const { MongoMemoryServer } = require("mongodb-memory-server");
-    const server = await MongoMemoryServer.create({
-        instance: {
-            replSet: EMBEDDED_REPL_SET,
-            ...(opts.dbPath ? { dbPath: opts.dbPath, storageEngine: "wiredTiger" } : {}),
-            launchTimeout: opts.launchTimeout ?? 30000,
-            ...(opts.args ? { args: opts.args } : {}),
-        },
-    });
-    const host = `127.0.0.1:${server.instanceInfo.port}`;
-    const uri = `mongodb://${host}/?directConnection=true`;
-    const withAdmin = async <T>(fn: (admin: any) => Promise<T>): Promise<T> => {
-        const client = await mongoose.mongo.MongoClient.connect(uri, { serverSelectionTimeoutMS: 2000 });
-        try { return await fn(client.db("admin")); } finally { await client.close().catch(() => {}); }
-    };
+export type DbChoice = { kind: "sqlite"; file: string } | { kind: "mongo"; uri: string };
 
-    // One step towards "writable primary"; repeated until it gets there. A
-    // restarted node loads its stored config, finds its old address in it and
-    // drops every connection as it marks itself REMOVED, so any step can fail
-    // on the network and simply runs again.
-    const step = (admin: any) => (async () => {
-        if ((await admin.command({ hello: 1 })).isWritablePrimary) return true;
-        const status = await admin.command({ replSetGetStatus: 1 }).catch((err: any) => err);
-        if (status?.codeName === "NotYetInitialized") {
-            await admin.command({ replSetInitiate: { _id: EMBEDDED_REPL_SET, members: [{ _id: 0, host }] } });
-        } else if (status instanceof Error && (status as any).codeName !== "InvalidReplicaSetConfig") {
-            throw status;
-        } else {
-            const { config } = await admin.command({ replSetGetConfig: 1 });
-            if (config.members.length !== 1 || config.members[0].host !== host) {
-                config.members = [{ ...config.members[0], host }];
-                config.version += 1;
-                await admin.command({ replSetReconfig: config, force: true });
-            }
-        }
-        return false;
-    })();
+export function chooseDatabase(env: NodeJS.ProcessEnv = process.env): DbChoice {
+  const kind = env.DB_KIND?.trim().toLowerCase();
+  if (kind && kind !== "sqlite" && kind !== "mongo") throw new Error(`DB_KIND must be "sqlite" or "mongo", not "${env.DB_KIND}"`);
+  const desktop = env.DESKTOP_DB_PATH;
 
-    const deadline = Date.now() + (opts.launchTimeout ?? 30000);
-    for (;;) {
-        try {
-            if (await withAdmin(step)) break;
-        } catch (err) {
-            const transient = err instanceof mongoose.mongo.MongoNetworkError
-                || err instanceof mongoose.mongo.MongoServerSelectionError;
-            if (!transient || Date.now() > deadline) throw err;
-        }
-        if (Date.now() > deadline) throw new Error("Embedded Mongo did not become primary in time");
-        await new Promise((r) => setTimeout(r, 200));
-    }
-    return { uri, server };
+  if (kind === "mongo" || (!kind && !desktop && env.MONGO_URI)) {
+    if (!env.MONGO_URI) throw new Error("DB_KIND=mongo needs MONGO_URI");
+    return { kind: "mongo", uri: env.MONGO_URI };
+  }
+  if (env.NODE_ENV === "production" && !desktop && kind !== "sqlite") {
+    throw new Error("No database configured for production: set MONGO_URI for the hosted version, or DB_KIND=sqlite to use a local file.");
+  }
+  const dataDir = env.PORTAL_DATA_DIR || path.join(os.homedir(), "MyPortalData");
+  return { kind: "sqlite", file: desktop || env.FINANCE_DB_PATH || path.join(dataDir, "finance.db") };
 }
 
-function isProduction(): boolean {
-    return process.env.NODE_ENV === "production";
+/** A connection string with any password hidden, for logs. */
+export function redactUri(uri: string): string {
+  return uri.replace(/\/\/([^:/@]+):[^@]*@/, "//$1:***@");
 }
 
-export function getMongoCandidates(uri?: string): string[] {
-    // The local-Mongo candidate only makes sense on a dev machine — a
-    // production container has no local Mongo to fall back to, so trying it
-    // just wastes a connection timeout on every startup.
-    const raw = [uri, process.env.MONGO_URI, ...(isProduction() ? [] : ["mongodb://127.0.0.1:27017/persfin"])];
-    return Array.from(new Set(raw.filter(Boolean))) as string[];
-}
-
-/**
- * Connects mongoose to the first reachable candidate URI. Returns the URI
- * that was actually connected to (callers that need to point other Mongo
- * clients, e.g. the session store, at the same database must use this return
- * value rather than re-reading the original config).
- *
- * In development, falls back to an embedded in-memory Mongo instance if
- * nothing else is reachable — convenient when neither a local nor an Atlas
- * Mongo is reachable from the dev machine. That fallback is deliberately
- * disabled in production: a real connection failure there throws instead, so
- * a misconfigured MONGO_URI fails the deploy loudly rather than silently
- * running the live app on data that vanishes on every restart.
- *
- * Desktop-app builds are a third case, distinct from both: DESKTOP_DB_PATH
- * (set only by the Electron shell, never by Render) signals that the embedded
- * Mongo *is* the intended database, not a fallback — so it runs against a
- * fixed, persistent data directory (survives app restarts) using a bundled
- * mongod binary (MONGOMS_SYSTEM_BINARY, read directly by mongodb-memory-server
- * — no download, no internet needed). Checked first so it's unaffected by,
- * and doesn't weaken, the production guard below.
- */
-export async function connectToDatabase(uri?: string): Promise<string> {
-    if (process.env.DESKTOP_DB_PATH) {
-        const embedded = await startEmbeddedMongo({ dbPath: process.env.DESKTOP_DB_PATH });
-        memoryServer = embedded.server;
-        const desktopUri = embedded.uri;
-        await mongoose.connect(desktopUri, { serverSelectionTimeoutMS: 10000, connectTimeoutMS: 10000 });
-        console.log(`Mongo connected via persistent desktop instance ${desktopUri} (data: ${process.env.DESKTOP_DB_PATH})`);
-        return desktopUri;
-    }
-
-    const candidates = getMongoCandidates(uri);
-
-    for (const candidate of candidates) {
-        try {
-            await mongoose.connect(candidate, {
-                serverSelectionTimeoutMS: 1500,
-                connectTimeoutMS: 1500,
-            });
-            console.log(`Mongo connected via ${candidate}`);
-            return candidate;
-        } catch (error) {
-            console.warn(`Mongo connection failed for ${candidate}:`, error);
-        }
-    }
-
-    if (isProduction()) {
-        throw new Error(
-            `Unable to connect to Mongo in production: all candidates failed (${candidates.join(", ") || "none configured"}). ` +
-            `Check the MONGO_URI environment variable and Atlas network access — the embedded in-memory fallback is disabled in production.`
-        );
-    }
-
-    try {
-        const embedded = await startEmbeddedMongo();
-        memoryServer = embedded.server;
-        const localUri = embedded.uri;
-        await mongoose.connect(localUri, {
-            serverSelectionTimeoutMS: 5000,
-            connectTimeoutMS: 5000,
-        });
-        console.log(`Mongo connected via embedded local server ${localUri}`);
-        return localUri;
-    } catch (error) {
-        throw new Error(`Unable to connect to Mongo: all candidates and the embedded fallback failed (${error})`);
-    }
+/** Connects Mongoose to the chosen database and says which one in the log. */
+export async function connectToDatabase(choice: DbChoice = chooseDatabase()): Promise<DbChoice> {
+  if (choice.kind === "sqlite") {
+    if (choice.file !== ":memory:") mkdirSync(path.dirname(choice.file), { recursive: true });
+    await connectSqlite(choice.file);
+    console.log(`Database: SQLite (${choice.file})`);
+  } else {
+    await mongoose.connect(choice.uri, { serverSelectionTimeoutMS: 10000, connectTimeoutMS: 10000 });
+    console.log(`Database: MongoDB (${redactUri(choice.uri)})`);
+  }
+  return choice;
 }

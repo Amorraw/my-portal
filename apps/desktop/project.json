@@ -18,13 +18,6 @@
         "command": "npm ci"
       }
     },
-    "prepare-mongo": {
-      "executor": "nx:run-commands",
-      "options": {
-        "cwd": "apps/desktop",
-        "command": "node scripts/prepare-mongo-binary.js"
-      }
-    },
     "dev": {
       "executor": "nx:run-commands",
       "options": {
@@ -56,8 +49,7 @@
             "ml"
           ],
           "target": "build"
-        },
-        "prepare-mongo"
+        }
       ]
     }
   }

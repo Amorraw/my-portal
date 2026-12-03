@@ -138,18 +138,17 @@ describe("normalizeEmail", () => {
 // The schema's `lowercase: true` runs on save, not on find. This exercises that
 // difference for real rather than asserting it from memory.
 
-import { MongoMemoryServer } from "mongodb-memory-server";
+import { startTestDb, type TestDb } from "./helpers/testDb";
 import mongoose from "mongoose";
 import { User } from "../models/User";
 
 jest.setTimeout(120000);
 
 describe("email lookups tolerate capitalisation and padding (regression)", () => {
-  let mongod: MongoMemoryServer;
+  let mongod: TestDb;
 
   beforeAll(async () => {
-    mongod = await MongoMemoryServer.create();
-    await mongoose.connect(mongod.getUri());
+    mongod = await startTestDb();
   });
 
   afterAll(async () => {

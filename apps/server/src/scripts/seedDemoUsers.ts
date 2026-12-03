@@ -10,6 +10,7 @@
  */
 
 import mongoose from "mongoose";
+import { connectToDatabase } from "../db";
 import bcrypt from "bcryptjs";
 import * as dotenv from "dotenv";
 import * as path from "path";
@@ -1555,7 +1556,7 @@ const DEMO_EMAIL = "user_test@demo.com";
 const DEFAULT_PROFILE_INDEX = 4; // The Young Professional — good neutral starter
 
 async function main(): Promise<void> {
-  await mongoose.connect(process.env.MONGO_URI || "mongodb://localhost:27017/persfin");
+  await connectToDatabase();
   console.log("Connected to MongoDB\n");
 
   try {

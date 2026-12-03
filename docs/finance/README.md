@@ -70,7 +70,7 @@ My_PersFin_App/
 
 ## Running locally
 
-**Prerequisites:** Node.js 20.19+ (required by Vite 7), Python 3 for the ML service. MongoDB is optional in development — if no database is reachable the server starts an embedded in-memory one as a one-member replica set, so the ledger's transactions work (disabled in production, where a bad `MONGO_URI` fails loudly instead).
+**Prerequisites:** Node.js 20.19+ (required by Vite 7), Python 3 for the ML service. No database server is needed locally: without `MONGO_URI` the server keeps its data in a SQLite file (Node's built-in `node:sqlite`, Node 22.13 or later). The hosted version sets `MONGO_URI` and uses MongoDB; a production server with neither refuses to start. On SQLite and on a standalone MongoDB the ledger uses its repair path instead of multi-document transactions, which need a MongoDB replica set (Atlas is one).
 
 ```bash
 # 1. API  → http://localhost:3000
@@ -96,7 +96,10 @@ On Windows, `start-backend.bat`, `start-web.bat` and `start-ml-service.bat` do t
 
 | Variable | Required in production | Purpose |
 |---|---|---|
-| `MONGO_URI` | yes | MongoDB connection string |
+| `MONGO_URI` | for the hosted version | MongoDB connection string. Unset: SQLite |
+| `DB_KIND` | no | `sqlite` or `mongo`, to override the choice |
+| `FINANCE_DB_PATH` | no | The SQLite file (default `finance.db` in the portal's data folder) |
+| `LOCAL_DEMO` | no | `1` on your own computer: demo data only, automatic sign-in to the demo account, sign-up off. Refused in production |
 | `SESSION_SECRET` | yes | Signs session cookies (server refuses to start without it) |
 | `ENCRYPTION_KEY` | yes | 32-byte base64 key for AES-256-GCM encryption of Plaid tokens: `node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"` |
 | `ALTCHA_HMAC_KEY` | yes | Signs the contact form's proof-of-work challenge |
@@ -130,7 +133,7 @@ cd web       && npm test                       # Vitest — 284 tests
 cd python-ml && py -m pip install -r requirements-dev.txt && py -m pytest -q   # 26 tests
 ```
 
-- **Server:** pure-logic suites (tax, debt payoff, account rules, categorization, PDF text extraction, email, auth guards) plus **HTTP-level tests** that run the real routers against an in-memory MongoDB — authentication gates, balance side-effects, and **tenant isolation** (one user can never read, edit, delete or post into another's data).
+- **Server:** pure-logic suites (tax, debt payoff, account rules, categorization, PDF text extraction, email, auth guards) plus **HTTP-level tests** that run the real routers against an in-memory SQLite database (`npm test`) or a throwaway MongoDB (`npm run test:mongo`) — authentication gates, balance side-effects, and **tenant isolation** (one user can never read, edit, delete or post into another's data).
 - **Ledger:** every transaction write (manual, CSV/PDF import, recurring post, Plaid) updates rows and balances in one MongoDB transaction; tests fire concurrent posts and edits, inject a failure into each write path, race duplicate imports and recurring posts (idempotency keys), and run on both a replica set and a standalone server.
 - **Real-session tests** (Passport + express-session, only the per-IP limiter off): lockout after 5 wrong passwords, disabling a user's live session, one-time reset links, change-password and the last-5-passwords rule.
 - **Web:** formatters, navigation structure, redirect safety, chart theming and regression tests for past bugs.

@@ -8,6 +8,5 @@
     { "id": "finance", "kind": "finance", "name": "Personal Finance", "spaces": ["lifestyle", "home", "goals"], "url": "http://localhost:5173" },
     { "id": "code", "kind": "code-host", "name": "My code host", "spaces": ["projects"], "url": "https://example.com/me" },
     { "id": "news", "kind": "feeds", "name": "Morning headlines", "spaces": ["news"], "feeds": ["https://example.com/feed.xml"] }
-  ],
-  "finance": { "appUrl": "http://localhost:5173" }
+  ]
 }

@@ -43,7 +43,7 @@ export function SettingsPage() {
       <h2 className="section-title">You</h2>
       <section className="card">
         <p className="small"><span className="muted">Name on Home:</span> {settings.displayName || <span className="muted">not set</span>}</p>
-        <p className="small"><span className="muted">Personal Finance app:</span> <code>{settings.finance?.appUrl || "http://localhost:5173 (default)"}</code></p>
+        <p className="small"><span className="muted">Personal Finance app:</span> <code>{settings.finance?.appUrl || `${__FINANCE_APP_URL__} (default)`}</code></p>
         <div className="toolbar"><button className="btn ghost" onClick={() => setEditingProfile(true)}><Pencil size={15} /> Edit</button></div>
       </section>
 
@@ -171,7 +171,7 @@ function ProfileForm({ initial, onCancel, onSave }: { initial: PortalSettings; o
   return (
     <Modal title="You" onCancel={onCancel} onSubmit={submit}>
       <label className="span2">Name on Home<input name="displayName" defaultValue={initial.displayName} /></label>
-      <label className="span2">Personal Finance app address<input name="appUrl" type="url" defaultValue={initial.finance?.appUrl} placeholder="http://localhost:5173" /></label>
+      <label className="span2">Personal Finance app address<input name="appUrl" type="url" defaultValue={initial.finance?.appUrl} placeholder={__FINANCE_APP_URL__} /></label>
     </Modal>
   );
 }

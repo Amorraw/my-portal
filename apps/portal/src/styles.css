@@ -99,6 +99,13 @@ a.card:hover { text-decoration: none; border-color: var(--space, var(--border-st
 .toolbar.between { justify-content: space-between; margin-bottom: 14px; }
 .toolbar.end { justify-content: flex-end; }
 .btn.danger { color: var(--danger); }
+.account-chip { font-size: 12px; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--border); color: var(--text-2); white-space: nowrap; }
+.gate { display: grid; place-items: center; min-height: 100vh; color: var(--text-2); }
+.signin { display: grid; place-items: center; min-height: 100vh; padding: 24px; background: var(--bg); }
+.signin-card { width: min(420px, 100%); display: grid; gap: 12px; }
+.signin-card h1 { margin: 4px 0 0; font-size: 22px; }
+.signin-card label { display: grid; gap: 4px; font-size: 13px; }
+.link-btn { background: none; border: none; padding: 0; color: var(--accent-text); cursor: pointer; font: inherit; text-decoration: underline; }
 .profile-badge { font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: var(--danger-soft); color: var(--danger); white-space: nowrap; }
 .btn { display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: var(--radius-sm); border: 1px solid var(--primary); background: var(--primary); color: var(--on-primary); cursor: pointer; font-weight: 600; }
 .btn:hover { filter: brightness(1.06); }

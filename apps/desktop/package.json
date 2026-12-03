@@ -6,12 +6,11 @@
   "main": "main.js",
   "scripts": {
     "start": "electron .",
-    "prepare-mongo-binary": "node scripts/prepare-mongo-binary.js",
     "dist:win": "electron-builder --win"
   },
   "devDependencies": {
-    "electron": "^33.0.0",
-    "electron-builder": "^25.1.8"
+    "electron": "^45.6.1",
+    "electron-builder": "^26.18.0"
   },
   "build": {
     "appId": "com.persfin.desktop",
@@ -25,12 +24,26 @@
       "preload.js"
     ],
     "extraResources": [
-      { "from": "../server/dist", "to": "server/dist" },
-      { "from": "../server/node_modules", "to": "server/node_modules" },
-      { "from": "../server/package.json", "to": "server/package.json" },
-      { "from": "../web/dist", "to": "web/dist" },
-      { "from": "../ml/dist/persfin-ml", "to": "ml" },
-      { "from": "resources/mongodb-binaries", "to": "mongodb-binaries" }
+      {
+        "from": "../server/dist",
+        "to": "server/dist"
+      },
+      {
+        "from": "../server/node_modules",
+        "to": "server/node_modules"
+      },
+      {
+        "from": "../server/package.json",
+        "to": "server/package.json"
+      },
+      {
+        "from": "../web/dist",
+        "to": "web/dist"
+      },
+      {
+        "from": "../ml/dist/persfin-ml",
+        "to": "ml"
+      }
     ],
     "win": {
       "target": "nsis",

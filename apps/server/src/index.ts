@@ -6,8 +6,11 @@ import session from "express-session";
 import path from "path";
 import MongoStore from "connect-mongo";
 import passport from "passport";
-import { MONGO_URI, PORT, SESSION_SECRET } from "./config";
+import { PORT, SESSION_SECRET } from "./config";
 import { connectToDatabase } from "./db";
+import { currentSqlite } from "./sqlite/driver";
+import { SqliteSessionStore } from "./sqlite/sessionStore";
+import { assertLocalDemoAllowed, ensureLocalDemoUser, isLocalDemo } from "./utils/localDemo";
 import "./passport"; // configure local strategy, serialize/deserialize
 
 import authRoutes from "./routes/auth";
@@ -78,6 +81,8 @@ const allowedOrigins = [
   "http://localhost:5173",
   "http://localhost:5174",
   ...(process.env.FRONTEND_URL ? [process.env.FRONTEND_URL] : []),
+  // Moved development ports (tools/dev/run-dev.mjs).
+  ...[process.env.FINANCE_WEB_PORT, process.env.PORTAL_PORT].filter(Boolean).map((p) => `http://localhost:${p}`),
   // Render injects RENDER_EXTERNAL_URL automatically — allows the app's own origin
   ...(process.env.RENDER_EXTERNAL_URL ? [process.env.RENDER_EXTERNAL_URL] : []),
   // The desktop app picks a random free port per launch (electron/main.js) and
@@ -108,21 +113,22 @@ app.use((req, _res, next) => {
 app.use(express.json({ limit: "5mb" }));
 
 async function main() {
-  // Resolve the Mongo connection first — the session store below must be built
-  // against whichever URI actually connected (primary, local, or embedded
-  // fallback), not the original config value, or sessions silently break when
-  // mongoose falls back but the store doesn't.
-  const resolvedMongoUri = await connectToDatabase(MONGO_URI);
+  assertLocalDemoAllowed();
+  // SQLite locally and in the desktop app, MongoDB for the hosted version (db.ts).
+  const db = await connectToDatabase();
+  // Local demo: prepare the demo account now, so the first page load is quick.
+  if (isLocalDemo()) ensureLocalDemoUser().catch((err) => console.error("Local demo setup failed:", err));
 
   // ── 4. Session + Passport (API routes only need these) ─────────────────────
   const SESSION_TTL_SEC = 7 * 24 * 60 * 60;
 
-  const sessionStore = new MongoStore({
-    mongoUrl: resolvedMongoUri,
-    ttl: SESSION_TTL_SEC,
-    touchAfter: 24 * 3600,
-  });
-
+  // Sessions live in the same database as the data.
+  let sessionStore: session.Store;
+  if (db.kind === "sqlite") {
+    sessionStore = new SqliteSessionStore(currentSqlite()!, SESSION_TTL_SEC);
+  } else {
+    sessionStore = new MongoStore({ mongoUrl: db.uri, ttl: SESSION_TTL_SEC, touchAfter: 24 * 3600 });
+  }
   sessionStore.on("error", (err) => {
     console.error("Session store error:", err);
   });
@@ -220,7 +226,10 @@ async function main() {
     res.status(status).json({ message });
   });
 
-  app.listen(PORT, () => console.log(`API on http://localhost:${PORT}`));
+  // In local demo mode anyone who reaches the API is signed in, so it listens
+  // on this computer only.
+  if (isLocalDemo()) app.listen(PORT, "127.0.0.1", () => console.log(`API on http://127.0.0.1:${PORT} (local demo: this computer only)`));
+  else app.listen(PORT, () => console.log(`API on http://localhost:${PORT}`));
   startScheduler();
   // Surface a bad mail credential in the boot log instead of waiting for a user
   // to discover it during a password reset. Never throws.

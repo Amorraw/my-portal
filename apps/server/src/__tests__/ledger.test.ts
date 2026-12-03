@@ -8,8 +8,8 @@
 import express from "express";
 import mongoose from "mongoose";
 import request from "supertest";
-import { MongoMemoryServer } from "mongodb-memory-server";
-import { startEmbeddedMongo } from "../db";
+import { TEST_DB, startTestDb, type TestDb } from "./helpers/testDb";
+import { startEmbeddedMongo } from "./helpers/embeddedMongo";
 import accountRoutes from "../routes/accounts";
 import transactionRoutes from "../routes/transactions";
 import importRoutes from "../routes/import";
@@ -61,7 +61,9 @@ function rng(seed: number) {
   return () => { seed = (seed * 1103515245 + 12345) % 2 ** 31; return seed / 2 ** 31; };
 }
 
-describe("on a replica set (transactions)", () => {
+// Multi-document transactions need a MongoDB replica set, so this part runs
+// only with TEST_DB=mongo. SQLite (and a standalone MongoDB) take the path below.
+(TEST_DB === "mongo" ? describe : describe.skip)("on a replica set (transactions)", () => {
   let server: any;
   let app: express.Express;
 
@@ -358,13 +360,12 @@ describe("on a replica set (transactions)", () => {
   }, 120000);
 });
 
-describe("on a standalone server (no transactions)", () => {
-  let server: MongoMemoryServer;
+describe("without transactions (SQLite, or a standalone MongoDB)", () => {
+  let server: TestDb;
   let app: express.Express;
 
   beforeAll(async () => {
-    server = await MongoMemoryServer.create({ instance: { args: SMALL_JOURNAL } });
-    await mongoose.connect(server.getUri());
+    server = await startTestDb({ args: SMALL_JOURNAL });
     app = buildApp();
     jest.spyOn(console, "error").mockImplementation(() => undefined);
   }, 120000);
