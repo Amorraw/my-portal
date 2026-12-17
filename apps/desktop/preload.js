@@ -6,6 +6,10 @@
 // replacements that show the dialog from the main process instead (see the
 // "persfin:dialog" handler in main.js), which then gives focus back to the
 // page. web/src/main.tsx swaps them in for window.alert/confirm at startup.
+//
+// It also tells My Portal it is running in the desktop app: where the
+// built-in finance app is and which data folder is in use
+// (portal/src/lib/desktop.ts).
 const { contextBridge, ipcRenderer } = require("electron");
 
 const show = (kind, message) =>
@@ -17,3 +21,11 @@ contextBridge.exposeInMainWorld("persfinDesktop", {
   },
   confirm: message => show("confirm", message) === true,
 });
+
+const config = ipcRenderer.sendSync("my-portal:config");
+if (config) {
+  contextBridge.exposeInMainWorld("myPortalDesktop", {
+    financeAppUrl: String(config.financeAppUrl),
+    dataDir: String(config.dataDir),
+  });
+}

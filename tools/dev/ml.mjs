@@ -32,7 +32,7 @@ function run(cmd, args) {
 
 function setup() {
   run(uv, ["python", "install", "3.14", "--no-bin"]);
-  const base = execFileSync(uv, ["python", "find", "3.14"], { env, encoding: "utf8" }).trim();
+  const base = execFileSync(uv, ["python", "find", "3.14", "--system"], { env, encoding: "utf8" }).trim();
   if (!existsSync(venvPy)) run(base, ["-m", "venv", ".venv"]);
   run(uv, ["pip", "sync", "requirements.lock", "--python", venvPy]);
 }
@@ -42,7 +42,8 @@ function setup() {
 //   dist/persfin-ml/python/python.exe -m uvicorn main:app  (run from dist/persfin-ml)
 function build() {
   run(uv, ["python", "install", "3.14", "--no-bin"]);
-  const basePy = execFileSync(uv, ["python", "find", "3.14"], { env, encoding: "utf8" }).trim();
+  // --system: skip apps/ml/.venv, whose python.exe is only a launcher and cannot be copied.
+  const basePy = execFileSync(uv, ["python", "find", "3.14", "--system"], { env, encoding: "utf8" }).trim();
   const out = path.join(ml, "dist", "persfin-ml");
   rmSync(out, { recursive: true, force: true });
   cpSync(realpathSync(path.dirname(basePy)), path.join(out, "python"), { recursive: true });

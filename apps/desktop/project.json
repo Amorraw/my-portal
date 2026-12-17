@@ -8,7 +8,8 @@
   "implicitDependencies": [
     "server",
     "web",
-    "ml"
+    "ml",
+    "portal"
   ],
   "targets": {
     "install": {
@@ -28,7 +29,8 @@
         {
           "projects": [
             "server",
-            "web"
+            "web",
+            "portal"
           ],
           "target": "build"
         }
@@ -46,7 +48,8 @@
           "projects": [
             "server",
             "web",
-            "ml"
+            "ml",
+            "portal"
           ],
           "target": "build"
         }

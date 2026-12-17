@@ -1,8 +1,8 @@
 {
-  "name": "persfin-desktop",
-  "version": "1.0.0",
+  "name": "my-portal-desktop",
+  "version": "0.1.0",
   "private": true,
-  "description": "PersFin — standalone Canadian personal finance app",
+  "description": "My Portal desktop app: the portal with Personal Finance built in, on your existing data folder",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
@@ -13,8 +13,8 @@
     "electron-builder": "^26.18.0"
   },
   "build": {
-    "appId": "com.persfin.desktop",
-    "productName": "PersFin",
+    "appId": "com.myportal.desktop",
+    "productName": "My Portal",
     "compression": "store",
     "directories": {
       "output": "dist-installer"
@@ -43,6 +43,14 @@
       {
         "from": "../ml/dist/persfin-ml",
         "to": "ml"
+      },
+      {
+        "from": "../portal/dist",
+        "to": "portal/dist"
+      },
+      {
+        "from": "portal-server.js",
+        "to": "portal-server.js"
       }
     ],
     "win": {

@@ -2,6 +2,7 @@
 import { createContext, useContext, type ReactNode } from "react";
 import type { PortalSettings } from "@my-portal/core";
 import { STARTER_IDEAS } from "../data/starterIdeas";
+import { financeAppUrl } from "./desktop";
 import { useLocal } from "./local";
 
 const EMPTY_SETTINGS: PortalSettings = { connectors: [] };
@@ -29,5 +30,5 @@ export function usePortalData(): PortalData {
 /** Where the full finance app is served; the Lifestyle page embeds it. */
 export function useFinanceAppUrl(): string {
   const { portal } = usePortalData();
-  return portal.data.finance?.appUrl || __FINANCE_APP_URL__;
+  return financeAppUrl(portal.data.finance?.appUrl, __FINANCE_APP_URL__);
 }

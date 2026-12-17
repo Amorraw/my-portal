@@ -1,7 +1,8 @@
 import { useState, type FormEvent } from "react";
 import { Pencil, Plus, Trash2 } from "lucide-react";
 import { CONNECTOR_TYPES, SPACES, spaceById, type Connector, type ConnectorKind, type PortalSettings, type SpaceId } from "@my-portal/core";
-import { usePortalData } from "../lib/data";
+import { useFinanceAppUrl, usePortalData } from "../lib/data";
+import { desktop } from "../lib/desktop";
 import { Modal, SpaceChecks, httpUrl, lines, opt, uniqueId, useSaver } from "../components/Form";
 
 const KINDS = Object.values(CONNECTOR_TYPES);
@@ -12,6 +13,7 @@ export function SettingsPage() {
   const { error, run } = useSaver();
   const [editing, setEditing] = useState<Connector | "new" | null>(null);
   const [editingProfile, setEditingProfile] = useState(false);
+  const financeUrl = useFinanceAppUrl();
   const settings = portal.data;
   const connectors = settings.connectors;
 
@@ -43,7 +45,9 @@ export function SettingsPage() {
       <h2 className="section-title">You</h2>
       <section className="card">
         <p className="small"><span className="muted">Name on Home:</span> {settings.displayName || <span className="muted">not set</span>}</p>
-        <p className="small"><span className="muted">Personal Finance app:</span> <code>{settings.finance?.appUrl || `${__FINANCE_APP_URL__} (default)`}</code></p>
+        <p className="small"><span className="muted">Personal Finance app:</span> <code>{settings.finance?.appUrl || `${__FINANCE_APP_URL__} (default)`}</code>
+          {desktop && financeUrl === desktop.financeAppUrl && <span className="muted"> (in this desktop app: the built-in copy)</span>}</p>
+        {desktop && <p className="small"><span className="muted">Data folder:</span> <code>{desktop.dataDir}</code></p>}
         <div className="toolbar"><button className="btn ghost" onClick={() => setEditingProfile(true)}><Pencil size={15} /> Edit</button></div>
       </section>
 
