@@ -1,0 +1,4 @@
+# Shell scripts keep Unix line endings on every system: a Windows line ending after
+# "#!/bin/sh" stops the git hook from running.
+tools/git-hooks/* text eol=lf
+*.sh text eol=lf

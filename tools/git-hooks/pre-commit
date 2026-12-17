@@ -1,0 +1,8 @@
+#!/bin/sh
+# Runs tools/dev/pre-commit.mjs before every commit, on the repo's own Node when it is there.
+# Turned on by tools/dev/install-hooks.mjs (run by `npm install` at the repo root).
+root="$(git rev-parse --show-toplevel)" || exit 1
+node="$root/.tools/node/node.exe"
+[ -x "$node" ] || node="$root/.tools/node/bin/node"
+[ -x "$node" ] || node="node"
+exec "$node" "$root/tools/dev/pre-commit.mjs"

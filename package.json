@@ -17,6 +17,8 @@
     "graph": "nx graph",
     "check:neutral": "node tools/dev/check-neutral.mjs",
     "check:neutral:history": "node tools/dev/check-neutral.mjs --history",
+    "check:commit": "node tools/dev/pre-commit.mjs",
+    "prepare": "node tools/dev/install-hooks.mjs",
     "desktop:dev": "nx run desktop:dev",
     "desktop:dist": "nx run desktop:dist"
   },

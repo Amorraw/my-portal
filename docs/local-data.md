@@ -45,4 +45,4 @@ npm run check:neutral           # files git tracks now
 npm run check:neutral:history   # every commit and commit author (run before a first push)
 ```
 
-The pre-commit hook runs the same check on staged changes (see `.pre-commit-config.yaml`). The words come from `neutral-denylist.txt` in your data folder; without that file the check has nothing to look for and says so.
+Every commit runs the same check on the staged changes, together with a secrets scan (gitleaks), a 1000 KB size limit and a block on bank exports, `.env` and database files. The hook is `tools/git-hooks/pre-commit`, turned on by `npm install` at the repo root; `npm run check:commit` runs it by hand. It needs gitleaks: `winget install Gitleaks.Gitleaks`. The words come from `neutral-denylist.txt` in your data folder; without that file the check has nothing to look for and says so.

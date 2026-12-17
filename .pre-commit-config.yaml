@@ -1,12 +1,13 @@
 # Local guardrails: stop secrets and personal financial data from being committed.
 #
-# One-time setup in each clone:
-#   winget install Gitleaks.Gitleaks    (macOS: `brew install gitleaks`)
-#   py -m pip install pre-commit        (`pip` on macOS/Linux)
-#   pre-commit install
-# then restart the terminal so `gitleaks` is on PATH.
+# The hook that runs on every commit is tools/git-hooks/pre-commit: the same checks in
+# Node (tools/dev/pre-commit.mjs), turned on by `npm install` at the repo root. It needs
+# only gitleaks:  winget install Gitleaks.Gitleaks   (macOS: `brew install gitleaks`)
+# Do not run `pre-commit install`: git uses tools/git-hooks instead (core.hooksPath).
 #
-# Scan everything (e.g. before pushing):   pre-commit run --all-files
+# This file stays for scanning every file with the pre-commit tool, if you have it
+# (`py -m pip install pre-commit`):   pre-commit run --all-files
+# Keep its rules in step with tools/dev/pre-commit.mjs.
 #
 # This uses the installed gitleaks binary (`gitleaks-system`) rather than
 # pre-commit's own Go build, which does not produce a working binary on Windows.
@@ -42,7 +43,7 @@ repos:
         files: '(^data/|(^|/)\.env$|\.(csv|ofx|qfx|xlsx?)$|statement.*\.pdf$)'
 
       # No school, course-provider, service or personal names in committed files.
-      # The names come from local/neutral-denylist.txt (git-ignored); see docs/local-data.md.
+      # The names come from neutral-denylist.txt in your data folder (outside the repo); see docs/local-data.md.
       - id: neutral-names
         name: Keep committed files free of provider and personal names
         language: system
